@@ -1307,6 +1307,239 @@
       }
     }
 
+    /* ========== Fitur Arah Kiblat ========== */
+    .kiblat-section {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .kiblat-head {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .kiblat-head .section-title {
+      justify-content: center;
+    }
+
+    .kiblat-info {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin: 0;
+      max-width: 340px;
+      line-height: 1.45;
+    }
+
+    .kiblat-compass {
+      position: relative;
+      width: min(230px, 70vw);
+      height: min(230px, 70vw);
+      margin: 4px auto;
+      border: 3px solid #d4af37;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background:
+        radial-gradient(circle at 50% 50%, #155152 0%, #0f3d3e 68%, #0a2a2b 100%);
+      box-shadow:
+        0 10px 26px -10px rgba(15, 61, 62, 0.55),
+        inset 0 0 0 6px rgba(212, 175, 55, 0.12);
+      transition: box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+
+    .kiblat-compass.is-aligned {
+      border-color: #2dd4bf;
+      box-shadow:
+        0 0 0 5px rgba(45, 212, 191, 0.25),
+        0 10px 28px -8px rgba(13, 148, 136, 0.55),
+        inset 0 0 0 6px rgba(45, 212, 191, 0.18);
+    }
+
+    /* Penanda garis atas (arah depan HP) */
+    .kiblat-top-marker {
+      position: absolute;
+      top: -11px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 7px solid transparent;
+      border-right: 7px solid transparent;
+      border-top: 10px solid #d4af37;
+      z-index: 4;
+      transition: border-top-color 0.25s ease;
+    }
+
+    .kiblat-compass.is-aligned .kiblat-top-marker {
+      border-top-color: #2dd4bf;
+    }
+
+    #kompas-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      transition: transform 0.12s linear;
+      will-change: transform;
+    }
+
+    .kompas-dir {
+      position: absolute;
+      font-weight: 700;
+      line-height: 1;
+      user-select: none;
+    }
+
+    .kompas-dir.north {
+      top: 11px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: #ff6b6b;
+      font-size: 0.95rem;
+    }
+
+    .kompas-dir.south {
+      bottom: 11px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: #cbd5e1;
+      font-size: 0.78rem;
+    }
+
+    .kompas-dir.east {
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #cbd5e1;
+      font-size: 0.78rem;
+    }
+
+    .kompas-dir.west {
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #cbd5e1;
+      font-size: 0.78rem;
+    }
+
+    /* Jarum kiblat presisi di titik tengah lingkaran */
+    #jarum-kiblat {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 24px;
+      height: 76%;
+      margin-left: -12px;
+      margin-top: -38%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      pointer-events: none;
+      transform-origin: center center;
+      transition: transform 0.12s linear;
+      will-change: transform;
+      z-index: 2;
+    }
+
+    .jarum-head {
+      width: 0;
+      height: 0;
+      border-left: 10px solid transparent;
+      border-right: 10px solid transparent;
+      border-bottom: 22px solid #d4af37;
+      transition: border-bottom-color 0.25s ease;
+    }
+
+    .jarum-shaft {
+      width: 4px;
+      flex: 0 0 calc(50% - 22px);
+      background: linear-gradient(to bottom, #d4af37, rgba(212, 175, 55, 0.7));
+      border-radius: 0 0 2px 2px;
+      transition: background 0.25s ease;
+    }
+
+    .kiblat-compass.is-aligned .jarum-head {
+      border-bottom-color: #2dd4bf;
+    }
+
+    .kiblat-compass.is-aligned .jarum-shaft {
+      background: linear-gradient(to bottom, #2dd4bf, rgba(45, 212, 191, 0.7));
+    }
+
+    .kiblat-pivot {
+      position: relative;
+      width: 14px;
+      height: 14px;
+      background: #ffffff;
+      border: 2px solid #d4af37;
+      border-radius: 50%;
+      z-index: 3;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+    }
+
+    .kiblat-derajat {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--accent-gold);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.01em;
+    }
+
+    .kiblat-status-pill {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: var(--radius-pill);
+      font-size: 0.76rem;
+      font-weight: 700;
+      background: var(--primary-light);
+      color: var(--primary);
+      border: 1px solid var(--primary-border);
+    }
+
+    .kiblat-status-pill.is-visible {
+      display: inline-flex;
+    }
+
+    .btn-kiblat {
+      min-height: 44px;
+      padding: 0 20px;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: linear-gradient(135deg, #d4af37, #b88a1e);
+      color: #0b2e2f;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 12px -4px rgba(212, 175, 55, 0.45);
+      transition: transform 0.15s, opacity 0.2s, box-shadow 0.2s;
+    }
+
+    .btn-kiblat:hover {
+      opacity: 0.94;
+      box-shadow: 0 6px 16px -4px rgba(212, 175, 55, 0.55);
+    }
+
+    .btn-kiblat:active {
+      transform: scale(0.97);
+    }
+
+    .btn-kiblat:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.4);
+    }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         animation-duration: 0.01ms !important;
@@ -1536,6 +1769,57 @@
       </div>
     </div>
     <div class="today-grid" id="todayGrid"></div>
+  </section>
+
+  <!-- Fitur Arah Kiblat -->
+  <section class="section-card kiblat-section" id="kiblat-section" aria-label="Kompas arah kiblat">
+    <div class="kiblat-head">
+      <h2 class="section-title">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent-gold)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"/>
+          <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>
+        </svg>
+        Arah Kiblat
+      </h2>
+      <p id="kiblat-info" class="kiblat-info">
+        Tekan tombol di bawah untuk mengaktifkan kompas
+      </p>
+    </div>
+
+    <!-- Lingkaran Kompas -->
+    <div class="kiblat-compass" id="kiblat-compass" role="img" aria-label="Kompas penunjuk arah kiblat">
+      <div class="kiblat-top-marker" aria-hidden="true"></div>
+
+      <!-- Piringan Mata Angin -->
+      <div id="kompas-ring" aria-hidden="true">
+        <span class="kompas-dir north">U</span>
+        <span class="kompas-dir south">S</span>
+        <span class="kompas-dir east">T</span>
+        <span class="kompas-dir west">B</span>
+      </div>
+
+      <!-- Jarum Penunjuk Kiblat (Ka'bah) -->
+      <div id="jarum-kiblat" aria-hidden="true">
+        <div class="jarum-head"></div>
+        <div class="jarum-shaft"></div>
+      </div>
+
+      <!-- Titik Tengah -->
+      <div class="kiblat-pivot" aria-hidden="true"></div>
+    </div>
+
+    <div id="kiblat-derajat" class="kiblat-derajat">--°</div>
+    <div id="kiblat-aligned-pill" class="kiblat-status-pill" aria-live="polite">
+      Arah Kiblat lurus di depan Anda!
+    </div>
+
+    <button type="button" id="btn-kiblat" class="btn-kiblat" onclick="aktifkanKiblat()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="10"/>
+        <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>
+      </svg>
+      <span>Aktifkan Kompas Kiblat</span>
+    </button>
   </section>
 
   <!-- Jadwal Bulanan -->
@@ -2805,7 +3089,7 @@
 
 <!-- Cek Update Aplikasi (Capgo Capacitor Updater) -->
 <script>
-  const APP_VERSION = "1.0.1"; // Naikkan angka ini setiap kali Anda mau rilis update
+  const APP_VERSION = "1.0.2"; // Naikkan angka ini setiap kali Anda mau rilis update
   const UPDATE_JSON_URL = "https://raw.githubusercontent.com/kenzodchjandcuh/jadwal-sholat-apk/main/version.json";
 
   async function cekUpdateAplikasi() {
@@ -2848,6 +3132,129 @@
   }
 
   document.addEventListener("DOMContentLoaded", cekUpdateAplikasi);
+</script>
+
+<!-- Fitur Arah Kiblat -->
+<script>
+  let sudutKiblat = null; // Derajat arah kiblat dari Utara sejati
+  let kompasAktif = false;
+  let kompasPakaiAbsolut = false;
+
+  // Rumus akurat menghitung arah kiblat ke Ka'bah (21.422487, 39.826206)
+  function hitungArahKiblat(latUser, lonUser) {
+    const latKabah = 21.422487 * (Math.PI / 180);
+    const lonKabah = 39.826206 * (Math.PI / 180);
+    const lat = latUser * (Math.PI / 180);
+    const lon = lonUser * (Math.PI / 180);
+
+    const dLon = lonKabah - lon;
+    const y = Math.sin(dLon);
+    const x = Math.cos(lat) * Math.tan(latKabah) - Math.sin(lat) * Math.cos(dLon);
+    const bearing = Math.atan2(y, x) * (180 / Math.PI);
+    return (bearing + 360) % 360;
+  }
+
+  function aktifkanKiblat() {
+    const info = document.getElementById("kiblat-info");
+    const derajatEl = document.getElementById("kiblat-derajat");
+    const btnKiblat = document.getElementById("btn-kiblat");
+
+    // Minta izin kompas lebih awal (langsung dari gesture klik agar bekerja di iOS Safari)
+    mulaiKompas();
+
+    info.textContent = "Mencari lokasi GPS...";
+    if (btnKiblat) btnKiblat.disabled = true;
+
+    if (!navigator.geolocation) {
+      info.textContent = "Perangkat tidak mendukung GPS.";
+      if (btnKiblat) btnKiblat.disabled = false;
+      return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const lat = pos.coords.latitude;
+        const lon = pos.coords.longitude;
+        sudutKiblat = hitungArahKiblat(lat, lon);
+
+        derajatEl.textContent = `${sudutKiblat.toFixed(1)}° dari Utara`;
+        info.textContent = "Putar HP Anda sampai panah emas lurus ke atas (arah depan HP).";
+
+        // Tampilkan posisi awal jarum relatif terhadap Utara sebelum sensor bergerak
+        const jarumKiblat = document.getElementById("jarum-kiblat");
+        if (jarumKiblat) jarumKiblat.style.transform = `rotate(${sudutKiblat}deg)`;
+
+        if (btnKiblat) {
+          btnKiblat.disabled = false;
+          const labelSpan = btnKiblat.querySelector("span");
+          if (labelSpan) labelSpan.textContent = "Perbarui Kompas Kiblat";
+        }
+      },
+      () => {
+        info.textContent = "Gagal mengambil lokasi. Pastikan GPS & izin lokasi aktif.";
+        if (btnKiblat) btnKiblat.disabled = false;
+      },
+      { enableHighAccuracy: true, timeout: 12000 }
+    );
+  }
+
+  function mulaiKompas() {
+    if (kompasAktif) return;
+
+    const pasangListener = () => {
+      if (kompasAktif) return;
+      kompasAktif = true;
+      window.addEventListener("deviceorientationabsolute", updateJarum, true);
+      window.addEventListener("deviceorientation", updateJarum, true);
+    };
+
+    // Minta izin khusus jika dibuka di iOS/Safari
+    if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
+      DeviceOrientationEvent.requestPermission()
+        .then((res) => {
+          if (res === "granted") pasangListener();
+        })
+        .catch(() => {});
+    } else {
+      // Android & browser standar
+      pasangListener();
+    }
+  }
+
+  function updateJarum(event) {
+    if (sudutKiblat === null) return;
+
+    // Utamakan event absolut jika tersedia agar jarum tidak bergetar antara relatif vs absolut
+    if (event.type === "deviceorientationabsolute" && event.absolute && event.alpha !== null) {
+      kompasPakaiAbsolut = true;
+    } else if (kompasPakaiAbsolut && event.type === "deviceorientation" && typeof event.webkitCompassHeading !== "number") {
+      return;
+    }
+
+    // Arah hadap HP (0 = Utara, 90 = Timur, 180 = Selatan, 270 = Barat)
+    const heading = typeof event.webkitCompassHeading === "number"
+      ? event.webkitCompassHeading
+      : (event.alpha !== null ? (360 - event.alpha) % 360 : null);
+    if (heading === null || Number.isNaN(heading)) return;
+
+    const kompasRing = document.getElementById("kompas-ring");
+    const jarumKiblat = document.getElementById("jarum-kiblat");
+    const compassEl = document.getElementById("kiblat-compass");
+    const alignedPill = document.getElementById("kiblat-aligned-pill");
+
+    // Putar piringan arah mata angin berlawanan arah hadap HP
+    if (kompasRing) kompasRing.style.transform = `rotate(${-heading}deg)`;
+
+    // Putar jarum kiblat relatif terhadap arah hadap HP
+    const putaranKiblat = sudutKiblat - heading;
+    if (jarumKiblat) jarumKiblat.style.transform = `rotate(${putaranKiblat}deg)`;
+
+    // Tandai hijau toska jika selisih sudut ≤ 5° (lurus menghadap Kiblat)
+    const diff = ((putaranKiblat % 360) + 540) % 360 - 180;
+    const isAligned = Math.abs(diff) <= 5;
+    if (compassEl) compassEl.classList.toggle("is-aligned", isAligned);
+    if (alignedPill) alignedPill.classList.toggle("is-visible", isAligned);
+  }
 </script>
 
 </body>
