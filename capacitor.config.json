@@ -1,5 +1,10 @@
 {
   "appId": "com.kenzoproject.jadwalsholat",
   "appName": "Jadwal Sholat Kenzo",
-  "webDir": "public"
+  "webDir": "public",
+  "plugins": {
+    "CapacitorUpdater": {
+      "autoUpdate": false
+    }
+  }
 }
