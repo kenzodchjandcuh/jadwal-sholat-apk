@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#0f766e" id="metaThemeColor">
   <meta name="description" content="Jadwal Sholat, Imsakiyah Ramadhan, dan hitung mundur waktu sholat otomatis berdasarkan lokasi seluruh Indonesia.">
+  <link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
   <title>Jadwal Sholat & Imsakiyah Ramadhan</title>
   <script>
     // Terapkan tema tersimpan sebelum halaman dirender agar tidak berkedip
@@ -1698,6 +1700,9 @@
   let currentJadwal = [];
   let currentViewMode = 'table';
   let currentTodayData = null;
+  let currentKotaAktif = '';
+  let currentBulanAktif = null;
+  let currentTahunAktif = null;
   let alarmAktif = false;
   try { alarmAktif = localStorage.getItem(STORAGE_KEY_ALARM) === 'true'; } catch (e) {}
   let alarmTerakhirBunyi = '';
@@ -2094,11 +2099,11 @@
         renderTodayGrid(dataHariIni, nextKeyForToday);
       }
 
-      // Cek alarm sholat tepat pada menit yang cocok
-      if (alarmAktif) {
+      // Cek alarm sholat tepat pada menit yang cocok (mode browser/web; di APK Android ditangani LocalNotifications native)
+      if (alarmAktif && !isCapacitorLocalNotificationsAvailable()) {
         const jamMenitSkrg = `${String(skrg.getHours()).padStart(2, '0')}:${String(skrg.getMinutes()).padStart(2, '0')}`;
         const kunciHari = `${skrg.toDateString()}-${jamMenitSkrg}`;
-        const waktuCocok = daftarWaktu.find(w => w.jamStr === jamMenitSkrg);
+        const waktuCocok = daftarWaktu.find(w => String(w.jamStr || '').trim().slice(0, 5) === jamMenitSkrg);
         if (waktuCocok && alarmTerakhirBunyi !== kunciHari) {
           alarmTerakhirBunyi = kunciHari;
           kirimNotifikasiDanAlarm(waktuCocok.short || waktuCocok.key, waktuCocok.jamStr, namaKota);
@@ -2398,6 +2403,9 @@
 
       const { jadwal, bulan_nama } = json.data;
       currentJadwal = jadwal;
+      currentKotaAktif = kabkota;
+      currentBulanAktif = Number(bulan);
+      currentTahunAktif = Number(tahun);
       const namaBln = bulan_nama || NAMA_BULAN[Number(bulan)] || bulan;
 
       monthlyTitle.textContent = `Jadwal ${namaBln} ${tahun}`;
@@ -2416,6 +2424,9 @@
       const now = new Date();
       if (Number(bulan) === now.getMonth() + 1 && Number(tahun) === now.getFullYear()) {
         mulaiCountdownHarian(jadwal, kabkota);
+        if (alarmAktif && isCapacitorLocalNotificationsAvailable()) {
+          jadwalkanNotifikasiAndroid(jadwal, kabkota, Number(bulan), Number(tahun));
+        }
       } else {
         if (timerHarianInterval) clearInterval(timerHarianInterval);
         cdLabel.textContent = 'Hitung mundur aktif untuk bulan ini';
@@ -2439,7 +2450,141 @@
   btnLokasiOtomatis.addEventListener('click', deteksiLokasiOtomatis);
 
   /* ========== Alarm & Notifikasi Sholat ========== */
+  const CHANNEL_AZAN_SUBUH = 'channel_azan_subuh';
+  const CHANNEL_AZAN_UTAMA = 'channel_azan_utama';
+
+  function getLocalNotifications() {
+    if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications) {
+      return window.Capacitor.Plugins.LocalNotifications;
+    }
+    return null;
+  }
+
+  function isCapacitorLocalNotificationsAvailable() {
+    try {
+      const isNative = window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function'
+        ? window.Capacitor.isNativePlatform()
+        : false;
+      return Boolean(isNative && getLocalNotifications());
+    } catch (e) {
+      return false;
+    }
+  }
+
+  async function siapkanChannelAzanAndroid() {
+    const LN = getLocalNotifications();
+    if (!LN) return false;
+    try {
+      await LN.createChannel({
+        id: CHANNEL_AZAN_SUBUH,
+        name: 'Azan Subuh',
+        description: 'Notifikasi dan suara azan waktu Subuh',
+        importance: 5,
+        visibility: 1,
+        sound: 'azan_subuh',
+        vibration: true
+      });
+      await LN.createChannel({
+        id: CHANNEL_AZAN_UTAMA,
+        name: 'Azan Sholat & Imsak',
+        description: 'Notifikasi dan suara azan untuk Dzuhur, Ashar, Maghrib, Isya, dan Imsak',
+        importance: 5,
+        visibility: 1,
+        sound: 'azan_maghrib',
+        vibration: true
+      });
+      return true;
+    } catch (e) {
+      console.warn('Gagal membuat channel notifikasi Android:', e);
+      return false;
+    }
+  }
+
+  async function jadwalkanNotifikasiAndroid(jadwalBulanan, namaKota, bulan, tahun) {
+    const LN = getLocalNotifications();
+    if (!LN || !Array.isArray(jadwalBulanan) || !jadwalBulanan.length) return;
+
+    try {
+      await siapkanChannelAzanAndroid();
+      const perm = await LN.requestPermissions();
+      if (perm.display !== 'granted') {
+        setStatus('Izin notifikasi Android belum diberikan. Aktifkan izin notifikasi di Pengaturan Aplikasi.', 'warning', false);
+        return;
+      }
+
+      // Hapus jadwal lama sebelum menjadwalkan ulang agar tidak dobel
+      await LN.cancelAll();
+
+      const skrg = new Date();
+      const batasHari = new Date(skrg.getFullYear(), skrg.getMonth(), skrg.getDate() + 10);
+      const daftarNotif = [];
+
+      const slotWaktu = isSedangRamadhan
+        ? [
+            { idx: 1, label: 'Imsak', field: 'imsak', isSubuh: false },
+            { idx: 2, label: 'Subuh', field: 'subuh', isSubuh: true },
+            { idx: 3, label: 'Dzuhur', field: 'dzuhur', isSubuh: false },
+            { idx: 4, label: 'Ashar', field: 'ashar', isSubuh: false },
+            { idx: 5, label: 'Buka Puasa (Maghrib)', field: 'maghrib', isSubuh: false },
+            { idx: 6, label: 'Isya', field: 'isya', isSubuh: false }
+          ]
+        : [
+            { idx: 1, label: 'Imsak', field: 'imsak', isSubuh: false },
+            { idx: 2, label: 'Subuh', field: 'subuh', isSubuh: true },
+            { idx: 3, label: 'Dzuhur', field: 'dzuhur', isSubuh: false },
+            { idx: 4, label: 'Ashar', field: 'ashar', isSubuh: false },
+            { idx: 5, label: 'Maghrib', field: 'maghrib', isSubuh: false },
+            { idx: 6, label: 'Isya', field: 'isya', isSubuh: false }
+          ];
+
+      for (const item of jadwalBulanan) {
+        const tgl = Number(item.tanggal);
+        const tglObj = new Date(tahun, bulan - 1, tgl);
+        if (tglObj > batasHari) continue;
+
+        for (const slot of slotWaktu) {
+          const rawJam = String(item[slot.field] || '').trim().slice(0, 5);
+          if (!/^\d{2}:\d{2}$/.test(rawJam)) continue;
+          const [hh, mm] = rawJam.split(':').map(Number);
+          const jadwalAt = new Date(tahun, bulan - 1, tgl, hh, mm, 0, 0);
+          if (jadwalAt <= skrg) continue;
+
+          daftarNotif.push({
+            id: bulan * 10000 + tgl * 100 + slot.idx,
+            title: `Waktunya ${slot.label}!`,
+            body: `Telah masuk waktu ${slot.label} pukul ${rawJam} untuk wilayah ${namaKota}.`,
+            channelId: slot.isSubuh ? CHANNEL_AZAN_SUBUH : CHANNEL_AZAN_UTAMA,
+            sound: slot.isSubuh ? 'azan_subuh' : 'azan_maghrib',
+            foreground: true,
+            isExactNotification: true,
+            schedule: {
+              at: jadwalAt,
+              allowWhileIdle: true
+            }
+          });
+        }
+      }
+
+      if (daftarNotif.length > 0) {
+        await LN.schedule({ notifications: daftarNotif });
+      }
+    } catch (e) {
+      console.warn('Gagal menjadwalkan notifikasi Android:', e);
+    }
+  }
+
+  async function batalkanNotifikasiAndroid() {
+    const LN = getLocalNotifications();
+    if (!LN) return;
+    try {
+      await LN.cancelAll();
+    } catch (e) {
+      console.warn('Gagal membatalkan notifikasi Android:', e);
+    }
+  }
+
   function updateTampilanTombolAlarm() {
+    const noteSpan = alarmNote.querySelector('span');
     if (alarmAktif) {
       alarmBtnText.textContent = 'Alarm Aktif';
       btnAlarm.classList.add('aktif');
@@ -2447,6 +2592,11 @@
       btnAlarm.setAttribute('title', 'Alarm aktif — klik untuk mematikan');
       iconBellOff.classList.add('is-hidden');
       iconBellOn.classList.remove('is-hidden');
+      if (noteSpan) {
+        noteSpan.innerHTML = isCapacitorLocalNotificationsAvailable()
+          ? '<strong>Alarm Aktif!</strong> Notifikasi &amp; suara azan sudah dijadwalkan otomatis di perangkat Android Anda (Subuh: azan Subuh; Dzuhur, Ashar, Maghrib, Isya, &amp; Imsak: azan Maghrib).'
+          : '<strong>Alarm Aktif!</strong> Agar alarm tetap berbunyi di latar belakang pada browser, mohon <strong>jangan tutup tab/jendela ini</strong> dan izinkan notifikasi browser.';
+      }
       alarmNote.classList.add('is-visible');
     } else {
       alarmBtnText.textContent = 'Aktifkan Alarm';
@@ -2469,6 +2619,7 @@
   }
 
   // Fungsi memutar suara sesuai waktu sholat
+  // Subuh -> azan_subuh.mp3 | Dzuhur, Ashar, Maghrib, Isya, Imsak -> azan_maghrib.mp3
   function bunyikanSuaraAlarm(judulWaktu = '') {
     const waktuLower = judulWaktu.toLowerCase();
 
@@ -2480,13 +2631,11 @@
         audioAzanSubuh.muted = false;
         audioAzanSubuh.volume = 1;
         audioAzanSubuh.play().catch(() => bunyiCadangan());
-      } else if (waktuLower.includes('maghrib')) {
+      } else {
+        // Dzuhur, Ashar, Maghrib, Isya, dan Imsak menggunakan azan_maghrib.mp3
         audioAzanMaghrib.muted = false;
         audioAzanMaghrib.volume = 1;
         audioAzanMaghrib.play().catch(() => bunyiCadangan());
-      } else {
-        // Untuk Dzuhur, Ashar, Isya, atau Imsak: pakai bunyi nada lembut
-        bunyiCadangan();
       }
     } catch (e) {
       console.warn('Gagal memutar file azan:', e);
@@ -2562,7 +2711,23 @@
         console.warn('AudioContext tidak tersedia:', e);
       }
 
-      if ('Notification' in window) {
+      alarmAktif = true;
+      try { localStorage.setItem(STORAGE_KEY_ALARM, 'true'); } catch (e) {}
+
+      if (isCapacitorLocalNotificationsAvailable()) {
+        const now = new Date();
+        const bln = currentBulanAktif || (now.getMonth() + 1);
+        const thn = currentTahunAktif || now.getFullYear();
+        if (currentJadwal.length && bln === now.getMonth() + 1 && thn === now.getFullYear()) {
+          await jadwalkanNotifikasiAndroid(currentJadwal, currentKotaAktif || 'lokasi Anda', bln, thn);
+        } else {
+          await siapkanChannelAzanAndroid();
+          const LN = getLocalNotifications();
+          if (LN) {
+            try { await LN.requestPermissions(); } catch (e) {}
+          }
+        }
+      } else if ('Notification' in window) {
         try {
           const izin = await Notification.requestPermission();
           if (izin !== 'granted') {
@@ -2573,14 +2738,15 @@
         }
       }
 
-      alarmAktif = true;
-      try { localStorage.setItem(STORAGE_KEY_ALARM, 'true'); } catch (e) {}
       bunyiCadangan(); // Bunyi singkat tanda alarm berhasil aktif
     } else {
       alarmAktif = false;
       try { localStorage.setItem(STORAGE_KEY_ALARM, 'false'); } catch (e) {}
-      // Hentikan azan jika sedang berbunyi
+      // Hentikan azan jika sedang berbunyi & batalkan jadwal notifikasi Android
       hentikanSuaraAzan();
+      if (isCapacitorLocalNotificationsAvailable()) {
+        await batalkanNotifikasiAndroid();
+      }
     }
     updateTampilanTombolAlarm();
   });
