@@ -1,6 +1,6 @@
 {
   "appId": "com.kenzoproject.jadwalsholat",
-  "appName": "Jadwal Sholat Kenzo",
+  "appName": "Jadwal Sholat",
   "webDir": "public",
   "plugins": {
     "CapacitorUpdater": {
