@@ -3408,10 +3408,17 @@
           message: "Mulai mengunduh update, mohon tunggu..."
         });
 
-        const bundle = await CapacitorUpdater.download({
+        const downloadOpts = {
           url: data.url, // Mengarah ke .../releases/latest/download/update.zip
           version: data.version,
-        });
+        };
+        if (data.checksum) {
+          downloadOpts.checksum = String(data.checksum).trim().toLowerCase();
+        } else {
+          throw new Error("Checksum SHA-256 belum ada di version.json (wajib di Capacitor Updater v9).");
+        }
+
+        const bundle = await CapacitorUpdater.download(downloadOpts);
 
         tampilkanPopupUpdate({
           state: "success",
