@@ -1,0 +1,2640 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0f766e" id="metaThemeColor">
+  <meta name="description" content="Jadwal Sholat, Imsakiyah Ramadhan, dan hitung mundur waktu sholat otomatis berdasarkan lokasi seluruh Indonesia.">
+  <title>Jadwal Sholat & Imsakiyah Ramadhan</title>
+  <script>
+    // Terapkan tema tersimpan sebelum halaman dirender agar tidak berkedip
+    (function () {
+      try {
+        var saved = localStorage.getItem('kenzo_theme_shalat');
+        var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        var theme = saved || (prefersDark ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', theme);
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    /* ========== Design Tokens ========== */
+    :root {
+      --bg: #eef3f2;
+      --bg-pattern: radial-gradient(circle at 1px 1px, rgba(15, 118, 110, 0.06) 1px, transparent 0);
+      --surface: #ffffff;
+      --surface-soft: #f5f9f8;
+      --surface-alt: #f8fafc;
+      --border: #dce5e3;
+      --border-strong: #c2d2cf;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+
+      --primary: #0f766e;
+      --primary-hover: #0d625c;
+      --primary-light: #e6f6f4;
+      --primary-ring: rgba(13, 148, 136, 0.28);
+      --primary-border: #99d8d1;
+
+      --ramadhan-1: #1e3a8a;
+      --ramadhan-2: #1d4ed8;
+      --hero-1: #0f766e;
+      --hero-2: #065f5b;
+
+      --accent-gold: #d97706;
+      --accent-gold-soft: #fef3c7;
+      --accent-gold-text: #92400e;
+
+      --today-bg: #dff6f2;
+      --today-bg-hover: #d1f0eb;
+      --danger-bg: #fef2f2;
+      --danger-text: #b91c1c;
+      --danger-border: #fecaca;
+      --warn-bg: #fffbeb;
+      --warn-text: #92400e;
+      --warn-border: #fde68a;
+
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 6px 20px -4px rgba(15, 23, 42, 0.08), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
+      --shadow-lg: 0 14px 32px -10px rgba(15, 118, 110, 0.25);
+      --shadow-ramadhan: 0 14px 32px -10px rgba(29, 78, 216, 0.28);
+
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --radius-pill: 999px;
+
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0b1315;
+      --bg-pattern: radial-gradient(circle at 1px 1px, rgba(45, 212, 191, 0.07) 1px, transparent 0);
+      --surface: #122024;
+      --surface-soft: #17282d;
+      --surface-alt: #142328;
+      --border: #23383e;
+      --border-strong: #314e56;
+      --text: #eef6f5;
+      --text-secondary: #b4c7c9;
+      --text-muted: #849ca0;
+
+      --primary: #14b8a6;
+      --primary-hover: #2dd4bf;
+      --primary-light: rgba(20, 184, 166, 0.14);
+      --primary-ring: rgba(45, 212, 191, 0.35);
+      --primary-border: rgba(45, 212, 191, 0.35);
+
+      --hero-1: #0f5f59;
+      --hero-2: #0a3f3c;
+      --ramadhan-1: #172554;
+      --ramadhan-2: #1e40af;
+
+      --accent-gold: #f59e0b;
+      --accent-gold-soft: rgba(245, 158, 11, 0.18);
+      --accent-gold-text: #fcd34d;
+
+      --today-bg: #123b3b;
+      --today-bg-hover: #124443;
+      --danger-bg: rgba(239, 68, 68, 0.14);
+      --danger-text: #fca5a5;
+      --danger-border: rgba(239, 68, 68, 0.35);
+      --warn-bg: rgba(245, 158, 11, 0.14);
+      --warn-text: #fcd34d;
+      --warn-border: rgba(245, 158, 11, 0.35);
+
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.28);
+      --shadow-md: 0 10px 28px -8px rgba(0, 0, 0, 0.45);
+      --shadow-lg: 0 16px 34px -10px rgba(0, 0, 0, 0.55);
+      --shadow-ramadhan: 0 16px 34px -10px rgba(0, 0, 0, 0.55);
+    }
+
+    /* ========== Reset & Base ========== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background-color: var(--bg);
+      background-image: var(--bg-pattern);
+      background-size: 24px 24px;
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      padding:
+        max(12px, env(safe-area-inset-top))
+        max(12px, env(safe-area-inset-right))
+        max(24px, env(safe-area-inset-bottom))
+        max(12px, env(safe-area-inset-left));
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .app {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    button, select, input {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ========== Header ========== */
+    .app-header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      flex-shrink: 0;
+      border-radius: 13px;
+      background: linear-gradient(135deg, var(--hero-1), var(--hero-2));
+      color: #fff;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 6px 14px -4px rgba(15, 118, 110, 0.45);
+    }
+
+    .brand-text {
+      min-width: 0;
+    }
+
+    .brand-text h1 {
+      margin: 0;
+      font-size: clamp(1.02rem, 2.8vw, 1.32rem);
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--text);
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px 8px;
+    }
+
+    .live-clock {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 600;
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .live-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--primary);
+      animation: pulse-dot 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+
+    .icon-btn {
+      width: 42px;
+      height: 42px;
+      flex-shrink: 0;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text-secondary);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background-color 0.2s, border-color 0.2s, color 0.2s, transform 0.15s;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--primary-border);
+      color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.95);
+    }
+
+    .icon-btn:focus-visible,
+    button:focus-visible,
+    select:focus-visible,
+    input:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px var(--primary-ring);
+      border-color: var(--primary);
+    }
+
+    /* ========== Status & Action Strip ========== */
+    .location-strip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .location-strip-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .location-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1 1 200px;
+    }
+
+    .location-pin {
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+      border-radius: 10px;
+      background: var(--primary-light);
+      color: var(--primary);
+      display: grid;
+      place-items: center;
+    }
+
+    .location-labels {
+      min-width: 0;
+    }
+
+    .location-caption {
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      line-height: 1.2;
+    }
+
+    .location-name {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .strip-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 42px;
+      padding: 0 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.875rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background-color 0.2s, border-color 0.2s, transform 0.15s, opacity 0.2s;
+      white-space: nowrap;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    html[data-theme="dark"] .btn-primary {
+      color: #062522;
+    }
+
+    .btn-soft {
+      background: var(--primary-light);
+      color: var(--primary);
+      border-color: var(--primary-border);
+    }
+
+    .btn-soft:hover:not(:disabled) {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    html[data-theme="dark"] .btn-soft:hover:not(:disabled) {
+      color: #062522;
+    }
+
+    .btn-outline {
+      background: var(--surface-soft);
+      color: var(--text-secondary);
+      border-color: var(--border);
+    }
+
+    .btn-outline:hover:not(:disabled) {
+      border-color: var(--primary-border);
+      color: var(--primary);
+    }
+
+    .btn-sm {
+      min-height: 36px;
+      padding: 0 11px;
+      font-size: 0.8rem;
+    }
+
+    /* ========== Tombol & Catatan Alarm Sholat ========== */
+    .btn-alarm {
+      background: #475569;
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .btn-alarm:hover:not(:disabled) {
+      background: #334155;
+    }
+
+    .btn-alarm.aktif {
+      background: var(--accent-gold);
+      color: #fff;
+      box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.22);
+    }
+
+    .btn-alarm.aktif:hover:not(:disabled) {
+      background: #b45309;
+    }
+
+    html[data-theme="dark"] .btn-alarm {
+      background: #334155;
+      color: #f1f5f9;
+      border-color: #475569;
+    }
+
+    html[data-theme="dark"] .btn-alarm:hover:not(:disabled) {
+      background: #475569;
+    }
+
+    html[data-theme="dark"] .btn-alarm.aktif {
+      background: #d97706;
+      color: #fff;
+      border-color: #f59e0b;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.25);
+    }
+
+    .alarm-note {
+      display: none;
+      align-items: flex-start;
+      gap: 9px;
+      font-size: 0.82rem;
+      line-height: 1.45;
+      color: var(--warn-text);
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      padding: 10px 12px;
+      border-radius: 10px;
+    }
+
+    .alarm-note.is-visible {
+      display: flex;
+      animation: slide-fade 0.2s ease;
+    }
+
+    .alarm-note-icon {
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .status-banner {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+
+    .status-banner.is-success {
+      background: var(--primary-light);
+      border-color: var(--primary-border);
+      color: var(--primary);
+    }
+
+    .status-banner.is-warning {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn-text);
+    }
+
+    .status-banner.is-error {
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+      color: var(--danger-text);
+    }
+
+    .spinner {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+      border: 2px solid currentColor;
+      border-right-color: transparent;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* ========== Filter Panel (Collapsible on Mobile) ========== */
+    .filter-panel {
+      display: none;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .filter-panel.is-open {
+      display: block;
+      animation: slide-fade 0.2s ease;
+    }
+
+    @keyframes slide-fade {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .field-span-2 {
+      grid-column: span 2;
+    }
+
+    label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    select,
+    input[type="text"],
+    input[type="number"] {
+      width: 100%;
+      min-height: 44px;
+      padding: 8px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      font-size: 16px; /* Cegah auto-zoom di iOS Safari */
+      color: var(--text);
+      transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
+    }
+
+    select:disabled,
+    input:disabled {
+      opacity: 0.58;
+      background: var(--surface-soft);
+      cursor: not-allowed;
+    }
+
+    .btn-wrap {
+      display: flex;
+      align-items: flex-end;
+      grid-column: span 2;
+    }
+
+    .btn-wrap .btn {
+      width: 100%;
+      min-height: 44px;
+      font-size: 0.92rem;
+    }
+
+    /* ========== Countdown Hero Cards ========== */
+    .countdown-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    .countdown-card {
+      position: relative;
+      overflow: hidden;
+      border-radius: var(--radius-lg);
+      padding: 20px 18px;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .countdown-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 92% -10%, rgba(255, 255, 255, 0.16), transparent 42%),
+        radial-gradient(circle at -8% 110%, rgba(255, 255, 255, 0.1), transparent 38%);
+      pointer-events: none;
+    }
+
+    .countdown-card.daily {
+      background: linear-gradient(135deg, var(--hero-1), var(--hero-2));
+      box-shadow: var(--shadow-lg);
+    }
+
+    .countdown-card.ramadhan {
+      background: linear-gradient(135deg, var(--ramadhan-2), var(--ramadhan-1));
+      box-shadow: var(--shadow-ramadhan);
+    }
+
+    .card-deco {
+      position: absolute;
+      right: -12px;
+      top: -12px;
+      width: 110px;
+      height: 110px;
+      opacity: 0.1;
+      pointer-events: none;
+    }
+
+    .countdown-head {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .pill-badge {
+      align-self: flex-start;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      backdrop-filter: blur(4px);
+    }
+
+    .countdown-card h2 {
+      margin: 0;
+      font-size: clamp(1rem, 3vw, 1.18rem);
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .countdown-sub {
+      margin: 0;
+      font-size: 0.82rem;
+      opacity: 0.9;
+    }
+
+    .timer-row {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
+      gap: 8px;
+      width: 100%;
+    }
+
+    .timer-box {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(6px);
+      border-radius: 12px;
+      padding: 10px 6px;
+      text-align: center;
+    }
+
+    .timer-box strong {
+      display: block;
+      font-size: clamp(1.35rem, 5.2vw, 1.9rem);
+      font-weight: 800;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+
+    .timer-box span {
+      display: block;
+      margin-top: 3px;
+      font-size: 0.7rem;
+      font-weight: 500;
+      opacity: 0.88;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .progress-wrap {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.2);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(90deg, #99f6e4, #fde68a);
+      transition: width 0.6s ease;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      opacity: 0.88;
+    }
+
+    .ramadhan-active-banner {
+      position: relative;
+      z-index: 1;
+      display: none;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+
+    /* ========== Today's Quick Schedule Grid ========== */
+    .section-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .section-title-group {
+      min-width: 0;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-subtitle {
+      margin: 2px 0 0;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .today-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .prayer-tile {
+      position: relative;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      border-radius: 12px;
+      padding: 11px 10px;
+      text-align: center;
+      transition: transform 0.2s, border-color 0.2s, background-color 0.2s, box-shadow 0.2s;
+    }
+
+    .prayer-tile .pt-name {
+      display: block;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .prayer-tile .pt-time {
+      display: block;
+      margin-top: 4px;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .prayer-tile.is-passed {
+      opacity: 0.6;
+    }
+
+    .prayer-tile.is-next {
+      background: var(--primary-light);
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px var(--primary-ring);
+      transform: translateY(-1px);
+    }
+
+    .prayer-tile.is-next .pt-name {
+      color: var(--primary);
+    }
+
+    .prayer-tile.is-next .pt-time {
+      color: var(--primary);
+    }
+
+    .prayer-tile .pt-badge {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 2px 7px;
+      border-radius: var(--radius-pill);
+      font-size: 0.64rem;
+      font-weight: 700;
+      background: var(--primary);
+      color: #fff;
+      letter-spacing: 0.03em;
+    }
+
+    html[data-theme="dark"] .prayer-tile .pt-badge {
+      color: #062522;
+    }
+
+    .prayer-tile.is-ramadhan-key {
+      border-color: var(--accent-gold);
+      background: var(--accent-gold-soft);
+    }
+
+    .prayer-tile.is-ramadhan-key .pt-name {
+      color: var(--accent-gold-text);
+    }
+
+    /* ========== Monthly Schedule Toolbar & View Toggle ========== */
+    .schedule-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .view-toggle {
+      display: inline-flex;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .view-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-height: 32px;
+      padding: 0 11px;
+      border: none;
+      background: transparent;
+      border-radius: 7px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: background-color 0.2s, color 0.2s, box-shadow 0.2s;
+    }
+
+    .view-btn.is-active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .scroll-hint {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin: -6px 0 10px;
+    }
+
+    /* ========== Table View (with Sticky Date Column) ========== */
+    .table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 0.88rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    th, td {
+      padding: 11px 10px;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    thead th {
+      position: sticky;
+      top: 0;
+      z-index: 3;
+      background: var(--hero-1);
+      color: #fff;
+      font-weight: 600;
+      font-size: 0.8rem;
+      letter-spacing: 0.02em;
+    }
+
+    /* Sticky kolom tanggal agar tetap terlihat saat digeser horizontal di HP */
+    th:first-child,
+    td:first-child {
+      position: sticky;
+      left: 0;
+      z-index: 2;
+      text-align: left;
+      padding-left: 12px;
+      padding-right: 12px;
+      min-width: 142px;
+      background-clip: padding-box;
+      border-right: 1px solid var(--border);
+      box-shadow: 3px 0 8px -3px rgba(15, 23, 42, 0.22);
+    }
+
+    thead th:first-child {
+      z-index: 4;
+      background: var(--hero-2);
+      border-right-color: rgba(255, 255, 255, 0.16);
+    }
+
+    tbody tr td {
+      position: relative;
+      z-index: 0;
+      background: var(--surface);
+    }
+
+    tbody tr td:first-child {
+      z-index: 2;
+      background: var(--surface);
+    }
+
+    tbody tr:nth-child(even) td,
+    tbody tr:nth-child(even) td:first-child {
+      background: var(--surface-alt);
+    }
+
+    tbody tr:hover td,
+    tbody tr:hover td:first-child {
+      background: var(--surface-soft);
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr.hari-ini td,
+    tbody tr.hari-ini td:first-child {
+      background: var(--today-bg) !important;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    tbody tr.hari-ini td:first-child {
+      border-right-color: var(--primary-border);
+    }
+
+    tbody tr.hari-ini:hover td,
+    tbody tr.hari-ini:hover td:first-child {
+      background: var(--today-bg-hover) !important;
+    }
+
+    .date-cell {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.25;
+    }
+
+    .date-day {
+      font-weight: 600;
+      font-size: 0.82rem;
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .date-full {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    .badge-today {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: var(--radius-pill);
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.64rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    html[data-theme="dark"] .badge-today {
+      color: #062522;
+    }
+
+    .col-highlight {
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    /* ========== Mobile Card View ========== */
+    .cards-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .day-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--surface-soft);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .day-card.hari-ini {
+      background: var(--today-bg);
+      border-color: var(--primary);
+      box-shadow: 0 0 0 1px var(--primary-ring);
+    }
+
+    .day-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .day-card-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .day-card-sub {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .day-card-times {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .mini-time {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 7px 4px;
+      text-align: center;
+    }
+
+    .mini-time span {
+      display: block;
+      font-size: 0.66rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+
+    .mini-time strong {
+      display: block;
+      margin-top: 2px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .mini-time.is-key strong {
+      color: var(--primary);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    /* ========== Skeleton Loading ========== */
+    .skeleton {
+      display: inline-block;
+      height: 14px;
+      width: 60%;
+      border-radius: 6px;
+      background: linear-gradient(90deg, var(--border) 25%, var(--surface-soft) 50%, var(--border) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.3s ease-in-out infinite;
+    }
+
+    @keyframes shimmer {
+      from { background-position: 200% 0; }
+      to { background-position: -200% 0; }
+    }
+
+    /* ========== Footer ========== */
+    footer {
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      padding: 8px 12px 4px;
+      line-height: 1.6;
+    }
+
+    footer strong {
+      color: var(--primary);
+    }
+
+    footer a {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+
+    /* ========== Hidden Helpers ========== */
+    .is-hidden {
+      display: none !important;
+    }
+
+    /* ========== Responsive Breakpoints ========== */
+    /* HP sangat kecil (<= 360px) */
+    @media (max-width: 360px) {
+      .day-card-times {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .strip-actions {
+        width: 100%;
+      }
+      .strip-actions .btn {
+        flex: 1 1 auto;
+        padding: 0 9px;
+        font-size: 0.78rem;
+      }
+      .strip-actions .btn-alarm {
+        flex: 1 1 100%;
+      }
+      .timer-box {
+        padding: 8px 4px;
+      }
+    }
+
+    /* HP standar di bawah tablet (< 640px) */
+    @media (max-width: 639px) {
+      .strip-actions {
+        width: 100%;
+      }
+      .strip-actions .btn {
+        flex: 1 1 auto;
+      }
+    }
+
+    /* HP standar / besar (>= 400px) */
+    @media (min-width: 400px) {
+      .today-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
+    /* Tablet (>= 640px) */
+    @media (min-width: 640px) {
+      body {
+        padding: 20px;
+      }
+      .app {
+        gap: 18px;
+      }
+      .app-header {
+        padding: 16px 22px;
+      }
+      .location-strip {
+        padding: 14px 18px;
+      }
+      .section-card {
+        padding: 20px;
+      }
+      .countdown-card {
+        padding: 22px 22px;
+      }
+      .controls {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+      }
+      .field-span-2 {
+        grid-column: span 1;
+      }
+      .btn-wrap {
+        grid-column: span 1;
+      }
+      .scroll-hint {
+        display: none;
+      }
+      .cards-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    /* Desktop / Layar Lebar (>= 840px) */
+    @media (min-width: 840px) {
+      .countdown-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+      }
+      .today-grid {
+        grid-template-columns: repeat(8, minmax(0, 1fr));
+        gap: 10px;
+      }
+      .controls {
+        grid-template-columns: 1.2fr 1.1fr 1.2fr 0.9fr 0.65fr 1fr;
+        align-items: end;
+      }
+      select,
+      input[type="text"],
+      input[type="number"] {
+        font-size: 0.9rem;
+      }
+      th:first-child,
+      td:first-child {
+        min-width: 170px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- Header -->
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+          <path d="M19 3v4"/><path d="M21 5h-4"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1>Jadwal Sholat &amp; Imsakiyah</h1>
+        <p class="brand-sub">
+          <span id="liveDate">Memuat tanggal...</span>
+          <span aria-hidden="true">&bull;</span>
+          <span class="live-clock">
+            <span class="live-dot" aria-hidden="true"></span>
+            <span id="liveClock">--:--:--</span>
+          </span>
+        </p>
+      </div>
+    </div>
+
+    <button type="button" class="icon-btn" id="btnTheme" aria-label="Ganti tema gelap atau terang" title="Ganti tema">
+      <svg id="iconMoon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+      </svg>
+      <svg id="iconSun" class="is-hidden" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="4"/>
+        <path d="M12 2v2"/><path d="M12 20v2"/>
+        <path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/>
+        <path d="M2 12h2"/><path d="M20 12h2"/>
+        <path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+      </svg>
+    </button>
+  </header>
+
+  <!-- Strip Lokasi + Filter Panel -->
+  <section class="location-strip" aria-label="Pengaturan lokasi dan periode jadwal">
+    <div class="location-strip-top">
+      <div class="location-info">
+        <div class="location-pin" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/>
+            <circle cx="12" cy="10" r="3"/>
+          </svg>
+        </div>
+        <div class="location-labels">
+          <div class="location-caption">Lokasi Aktif</div>
+          <div class="location-name" id="activeLocationName">Mendeteksi lokasi...</div>
+        </div>
+      </div>
+
+      <div class="strip-actions">
+        <button type="button" class="btn btn-soft btn-sm" id="btnLokasiOtomatis">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="7"/>
+            <path d="M12 2v3"/><path d="M12 19v3"/><path d="M2 12h3"/><path d="M19 12h3"/>
+            <circle cx="12" cy="12" r="2"/>
+          </svg>
+          <span>Deteksi Lokasi</span>
+        </button>
+        <button type="button" class="btn btn-sm btn-alarm" id="btnAlarm" aria-pressed="false">
+          <svg id="iconBellOff" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M8.7 3A6 6 0 0 1 18 8a21.3 21.3 0 0 0 .6 5"/>
+            <path d="M17 17H3s3-2 3-9a4.67 4.67 0 0 1 .3-1.7"/>
+            <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>
+            <path d="m2 2 20 20"/>
+          </svg>
+          <svg id="iconBellOn" class="is-hidden" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/>
+            <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>
+          </svg>
+          <span id="alarmBtnText">Aktifkan Alarm</span>
+        </button>
+        <button type="button" class="btn btn-outline btn-sm" id="btnToggleFilter" aria-expanded="false" aria-controls="filterPanel">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>
+          </svg>
+          <span id="toggleFilterText">Ubah Wilayah</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="status-banner" id="statusBanner" role="status" aria-live="polite">
+      <span class="spinner" id="statusSpinner" aria-hidden="true"></span>
+      <span id="status">Memuat daftar provinsi...</span>
+    </div>
+
+    <div class="alarm-note" id="alarmNote" role="note">
+      <svg class="alarm-note-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/>
+        <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>
+      </svg>
+      <span><strong>Alarm Aktif!</strong> Agar alarm tetap berbunyi di latar belakang pada browser, mohon <strong>jangan tutup tab/jendela ini</strong> dan izinkan notifikasi browser.</span>
+    </div>
+
+    <!-- Form Manual (terbuka otomatis saat belum ada lokasi) -->
+    <div class="filter-panel" id="filterPanel">
+      <div class="controls">
+        <div class="field field-span-2">
+          <label for="provinsiSelect">1. Provinsi</label>
+          <select id="provinsiSelect" disabled>
+            <option value="">-- Pilih Provinsi --</option>
+          </select>
+        </div>
+
+        <div class="field field-span-2">
+          <label for="searchKota">2. Cari Kab/Kota (Opsional)</label>
+          <input type="text" id="searchKota" placeholder="Ketik nama kota..." autocomplete="off" disabled>
+        </div>
+
+        <div class="field field-span-2">
+          <label for="kabkotaSelect">3. Kabupaten / Kota</label>
+          <select id="kabkotaSelect" disabled>
+            <option value="">-- Pilih Kab/Kota --</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="bulanSelect">Bulan</label>
+          <select id="bulanSelect">
+            <option value="1">Januari</option>
+            <option value="2">Februari</option>
+            <option value="3">Maret</option>
+            <option value="4">April</option>
+            <option value="5">Mei</option>
+            <option value="6">Juni</option>
+            <option value="7">Juli</option>
+            <option value="8">Agustus</option>
+            <option value="9">September</option>
+            <option value="10">Oktober</option>
+            <option value="11">November</option>
+            <option value="12">Desember</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="tahunInput">Tahun</label>
+          <input type="number" id="tahunInput" min="2024" max="2030" value="2026" inputmode="numeric">
+        </div>
+
+        <div class="btn-wrap">
+          <button type="button" class="btn btn-primary" id="btnCari">Tampilkan Jadwal</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Dua Kotak Countdown Hero -->
+  <section class="countdown-grid" aria-label="Hitung mundur waktu sholat dan Ramadhan">
+    <!-- Countdown Harian -->
+    <div class="countdown-card daily">
+      <svg class="card-deco" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true">
+        <path d="M50 5 L62 35 L95 35 L68 55 L78 88 L50 68 L22 88 L32 55 L5 35 L38 35 Z"/>
+      </svg>
+      <div class="countdown-head">
+        <span class="pill-badge" id="dailyModeBadge">Waktu Berikutnya</span>
+        <h2 id="countdownLabel">Pilih kota untuk hitung mundur harian</h2>
+        <p class="countdown-sub" id="countdownSub">Menyesuaikan waktu sholat berikutnya</p>
+      </div>
+      <div class="timer-row" id="countdownTimer" role="timer" aria-live="off">
+        <div class="timer-box"><strong id="cdJam">--</strong><span>Jam</span></div>
+        <div class="timer-box"><strong id="cdMenit">--</strong><span>Menit</span></div>
+        <div class="timer-box"><strong id="cdDetik">--</strong><span>Detik</span></div>
+      </div>
+      <div class="progress-wrap" id="dailyProgressWrap">
+        <div class="progress-track" aria-hidden="true">
+          <div class="progress-fill" id="dailyProgressFill"></div>
+        </div>
+        <div class="progress-meta">
+          <span id="progressFrom">--</span>
+          <span id="progressTo">--</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Countdown Ramadhan -->
+    <div class="countdown-card ramadhan">
+      <svg class="card-deco" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true">
+        <path d="M55 12 A38 38 0 1 0 88 68 A30 30 0 1 1 55 12 Z"/>
+      </svg>
+      <div class="countdown-head">
+        <span class="pill-badge" id="ramadhanBadge">Kalender Ramadhan</span>
+        <h2 id="cdRamadhanLabel">Memuat hitung mundur Ramadhan...</h2>
+        <p class="countdown-sub" id="cdRamadhanSub">Mengambil data tanggal 1 Ramadhan...</p>
+      </div>
+      <div class="timer-row" id="cdRamadhanTimer" role="timer" aria-live="off">
+        <div class="timer-box"><strong id="rHari">--</strong><span>Hari</span></div>
+        <div class="timer-box"><strong id="rJam">--</strong><span>Jam</span></div>
+        <div class="timer-box"><strong id="rMenit">--</strong><span>Menit</span></div>
+        <div class="timer-box"><strong id="rDetik">--</strong><span>Detik</span></div>
+      </div>
+      <div class="ramadhan-active-banner" id="ramadhanActiveBanner">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+        </svg>
+        <span id="ramadhanActiveText">Mode Ramadhan aktif: menampilkan hitung mundur Imsak &amp; Buka Puasa</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Ringkasan Jadwal Hari Ini (Cepat dilihat di HP tanpa scroll tabel) -->
+  <section class="section-card is-hidden" id="todayCard" aria-label="Jadwal sholat hari ini">
+    <div class="section-head">
+      <div class="section-title-group">
+        <h2 class="section-title">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10"/>
+            <polyline points="12 6 12 12 16 14"/>
+          </svg>
+          Jadwal Hari Ini
+        </h2>
+        <p class="section-subtitle" id="todaySubtitle">Memuat jadwal hari ini...</p>
+      </div>
+    </div>
+    <div class="today-grid" id="todayGrid"></div>
+  </section>
+
+  <!-- Jadwal Bulanan -->
+  <section class="section-card" aria-label="Jadwal sholat dan imsakiyah bulanan">
+    <div class="section-head">
+      <div class="section-title-group">
+        <h2 class="section-title" id="monthlyTitle">Jadwal Bulanan</h2>
+        <p class="section-subtitle" id="monthlySubtitle">Pilih wilayah untuk menampilkan jadwal lengkap</p>
+      </div>
+
+      <div class="schedule-toolbar">
+        <button type="button" class="btn btn-outline btn-sm is-hidden" id="btnJumpToday">Ke Hari Ini</button>
+        <div class="view-toggle" role="group" aria-label="Pilih tampilan jadwal">
+          <button type="button" class="view-btn" id="btnViewCards" aria-pressed="false">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="7" height="7" rx="1"/>
+              <rect x="14" y="3" width="7" height="7" rx="1"/>
+              <rect x="3" y="14" width="7" height="7" rx="1"/>
+              <rect x="14" y="14" width="7" height="7" rx="1"/>
+            </svg>
+            <span>Kartu</span>
+          </button>
+          <button type="button" class="view-btn" id="btnViewTable" aria-pressed="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="2"/>
+              <path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 3v18"/>
+            </svg>
+            <span>Tabel</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="scroll-hint" id="tableScrollHint">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M18 8 22 12 18 16"/><path d="M6 8 2 12 6 16"/><path d="M2 12h20"/>
+      </svg>
+      <span>Geser tabel ke samping untuk melihat semua waktu</span>
+    </div>
+
+    <!-- Tampilan Tabel -->
+    <div class="table-wrap" id="tableViewWrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Tanggal</th>
+            <th>Imsak</th>
+            <th>Subuh</th>
+            <th>Terbit</th>
+            <th>Dhuha</th>
+            <th>Dzuhur</th>
+            <th>Ashar</th>
+            <th>Maghrib</th>
+            <th>Isya</th>
+          </tr>
+        </thead>
+        <tbody id="jadwalBody">
+          <tr><td colspan="9" class="empty-state">Memuat jadwal sesuai lokasi...</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Tampilan Kartu (Nyaman untuk semua layar HP) -->
+    <div class="cards-list is-hidden" id="cardsViewWrap"></div>
+  </section>
+
+  <footer>
+    &copy; 2026 <strong>kenzo_project</strong> &bull; Data didukung oleh <a href="https://equran.id" target="_blank" rel="noopener noreferrer">Equran.id</a>
+  </footer>
+</div>
+
+<!-- File MP3 letakkan satu folder dengan index.html -->
+<audio id="audioAzanSubuh" src="azan-subuh.mp3" preload="auto"></audio>
+<audio id="audioAzanMaghrib" src="azan-maghrib.mp3" preload="auto"></audio>
+
+<script>
+  const API_SHALAT = 'https://equran.id/api/v2/shalat';
+  const API_IMSAKIYAH = 'https://equran.id/api/v2/imsakiyah';
+  const STORAGE_KEY_LOKASI = 'kenzo_saved_lokasi_shalat';
+  const STORAGE_KEY_THEME = 'kenzo_theme_shalat';
+  const STORAGE_KEY_VIEW = 'kenzo_view_mode_shalat';
+  const STORAGE_KEY_ALARM = 'kenzo_alarm_aktif';
+
+  const NAMA_BULAN = [
+    '', 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+    'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+  ];
+
+  // Elemen DOM
+  const btnTheme = document.getElementById('btnTheme');
+  const iconMoon = document.getElementById('iconMoon');
+  const iconSun = document.getElementById('iconSun');
+  const metaThemeColor = document.getElementById('metaThemeColor');
+  const liveDateEl = document.getElementById('liveDate');
+  const liveClockEl = document.getElementById('liveClock');
+
+  const activeLocationName = document.getElementById('activeLocationName');
+  const btnLokasiOtomatis = document.getElementById('btnLokasiOtomatis');
+  const btnAlarm = document.getElementById('btnAlarm');
+  const iconBellOff = document.getElementById('iconBellOff');
+  const iconBellOn = document.getElementById('iconBellOn');
+  const alarmBtnText = document.getElementById('alarmBtnText');
+  const alarmNote = document.getElementById('alarmNote');
+  const audioAzanSubuh = document.getElementById('audioAzanSubuh');
+  const audioAzanMaghrib = document.getElementById('audioAzanMaghrib');
+  const btnToggleFilter = document.getElementById('btnToggleFilter');
+  const toggleFilterText = document.getElementById('toggleFilterText');
+  const filterPanel = document.getElementById('filterPanel');
+  const statusBanner = document.getElementById('statusBanner');
+  const statusSpinner = document.getElementById('statusSpinner');
+  const statusEl = document.getElementById('status');
+
+  const provinsiSelect = document.getElementById('provinsiSelect');
+  const searchKota = document.getElementById('searchKota');
+  const kabkotaSelect = document.getElementById('kabkotaSelect');
+  const bulanSelect = document.getElementById('bulanSelect');
+  const tahunInput = document.getElementById('tahunInput');
+  const btnCari = document.getElementById('btnCari');
+
+  // Countdown Harian
+  const dailyModeBadge = document.getElementById('dailyModeBadge');
+  const cdLabel = document.getElementById('countdownLabel');
+  const cdSub = document.getElementById('countdownSub');
+  const cdJam = document.getElementById('cdJam');
+  const cdMenit = document.getElementById('cdMenit');
+  const cdDetik = document.getElementById('cdDetik');
+  const dailyProgressWrap = document.getElementById('dailyProgressWrap');
+  const dailyProgressFill = document.getElementById('dailyProgressFill');
+  const progressFrom = document.getElementById('progressFrom');
+  const progressTo = document.getElementById('progressTo');
+
+  // Countdown Ramadhan
+  const ramadhanBadge = document.getElementById('ramadhanBadge');
+  const rLabel = document.getElementById('cdRamadhanLabel');
+  const rSub = document.getElementById('cdRamadhanSub');
+  const rTimer = document.getElementById('cdRamadhanTimer');
+  const rHari = document.getElementById('rHari');
+  const rJam = document.getElementById('rJam');
+  const rMenit = document.getElementById('rMenit');
+  const rDetik = document.getElementById('rDetik');
+  const ramadhanActiveBanner = document.getElementById('ramadhanActiveBanner');
+  const ramadhanActiveText = document.getElementById('ramadhanActiveText');
+
+  // Jadwal Hari Ini & Bulanan
+  const todayCard = document.getElementById('todayCard');
+  const todaySubtitle = document.getElementById('todaySubtitle');
+  const todayGrid = document.getElementById('todayGrid');
+  const monthlyTitle = document.getElementById('monthlyTitle');
+  const monthlySubtitle = document.getElementById('monthlySubtitle');
+  const btnJumpToday = document.getElementById('btnJumpToday');
+  const btnViewCards = document.getElementById('btnViewCards');
+  const btnViewTable = document.getElementById('btnViewTable');
+  const tableScrollHint = document.getElementById('tableScrollHint');
+  const tableViewWrap = document.getElementById('tableViewWrap');
+  const cardsViewWrap = document.getElementById('cardsViewWrap');
+  const jadwalBody = document.getElementById('jadwalBody');
+
+  let daftarProvinsi = [];
+  let daftarKabKota = [];
+  let timerHarianInterval = null;
+  let timerRamadhanInterval = null;
+  let isSedangRamadhan = false;
+  let currentJadwal = [];
+  let currentViewMode = 'table';
+  let currentTodayData = null;
+  let alarmAktif = false;
+  try { alarmAktif = localStorage.getItem(STORAGE_KEY_ALARM) === 'true'; } catch (e) {}
+  let alarmTerakhirBunyi = '';
+  let audioCtx = null;
+
+  // Set default bulan & tahun ke saat ini
+  const nowInit = new Date();
+  bulanSelect.value = nowInit.getMonth() + 1;
+  tahunInput.value = nowInit.getFullYear();
+
+  /* ========== Helper Keamanan HTML ========== */
+  function escapeHtml(value) {
+    return String(value ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  /* ========== Tema Gelap / Terang ========== */
+  function applyTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    const isDark = theme === 'dark';
+    iconMoon.classList.toggle('is-hidden', isDark);
+    iconSun.classList.toggle('is-hidden', !isDark);
+    metaThemeColor.setAttribute('content', isDark ? '#0b1315' : '#0f766e');
+    try { localStorage.setItem(STORAGE_KEY_THEME, theme); } catch (e) {}
+  }
+
+  btnTheme.addEventListener('click', () => {
+    const curr = document.documentElement.getAttribute('data-theme');
+    applyTheme(curr === 'dark' ? 'light' : 'dark');
+  });
+
+  // Sinkronkan ikon awal
+  applyTheme(document.documentElement.getAttribute('data-theme') || 'light');
+
+  /* ========== Jam & Tanggal Real-Time ========== */
+  function updateLiveClock() {
+    const d = new Date();
+    try {
+      liveDateEl.textContent = new Intl.DateTimeFormat('id-ID', {
+        weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+      }).format(d);
+    } catch (e) {
+      liveDateEl.textContent = `${d.getDate()} ${NAMA_BULAN[d.getMonth() + 1]} ${d.getFullYear()}`;
+    }
+    const hh = String(d.getHours()).padStart(2, '0');
+    const mm = String(d.getMinutes()).padStart(2, '0');
+    const ss = String(d.getSeconds()).padStart(2, '0');
+    liveClockEl.textContent = `${hh}:${mm}:${ss}`;
+  }
+  updateLiveClock();
+  setInterval(updateLiveClock, 1000);
+
+  /* ========== Status Banner Helper ========== */
+  function setStatus(text, type = 'info', loading = false) {
+    statusEl.textContent = text;
+    statusBanner.classList.remove('is-success', 'is-warning', 'is-error');
+    if (type === 'success') statusBanner.classList.add('is-success');
+    if (type === 'warning') statusBanner.classList.add('is-warning');
+    if (type === 'error') statusBanner.classList.add('is-error');
+    statusSpinner.classList.toggle('is-hidden', !loading);
+  }
+
+  /* ========== Panel Filter Collapse/Expand ========== */
+  function setFilterOpen(isOpen) {
+    filterPanel.classList.toggle('is-open', isOpen);
+    btnToggleFilter.setAttribute('aria-expanded', String(isOpen));
+    toggleFilterText.textContent = isOpen ? 'Tutup Form' : 'Ubah Wilayah';
+  }
+
+  btnToggleFilter.addEventListener('click', () => {
+    setFilterOpen(!filterPanel.classList.contains('is-open'));
+  });
+
+  // Di layar desktop terbuka otomatis agar langsung terlihat
+  if (window.innerWidth >= 840) {
+    setFilterOpen(true);
+  }
+
+  /* ========== Mode Tampilan (Tabel / Kartu) ========== */
+  function setViewMode(mode, persist = false) {
+    currentViewMode = mode;
+    const isCards = mode === 'cards';
+    tableViewWrap.classList.toggle('is-hidden', isCards);
+    tableScrollHint.classList.toggle('is-hidden', isCards);
+    cardsViewWrap.classList.toggle('is-hidden', !isCards);
+
+    btnViewCards.classList.toggle('is-active', isCards);
+    btnViewTable.classList.toggle('is-active', !isCards);
+    btnViewCards.setAttribute('aria-pressed', String(isCards));
+    btnViewTable.setAttribute('aria-pressed', String(!isCards));
+
+    if (persist) {
+      try { localStorage.setItem(STORAGE_KEY_VIEW, mode); } catch (e) {}
+    }
+  }
+
+  btnViewCards.addEventListener('click', () => setViewMode('cards', true));
+  btnViewTable.addEventListener('click', () => setViewMode('table', true));
+
+  // Default: kartu di HP sempit agar tidak perlu geser horizontal, tabel di tablet/desktop
+  (function initViewMode() {
+    let savedView = null;
+    try { savedView = localStorage.getItem(STORAGE_KEY_VIEW); } catch (e) {}
+    if (savedView === 'cards' || savedView === 'table') {
+      setViewMode(savedView, false);
+    } else {
+      setViewMode(window.innerWidth < 640 ? 'cards' : 'table', false);
+    }
+  })();
+
+  /* ========== Jump ke Hari Ini ========== */
+  btnJumpToday.addEventListener('click', () => {
+    const target = currentViewMode === 'cards'
+      ? cardsViewWrap.querySelector('.day-card.hari-ini')
+      : jadwalBody.querySelector('tr.hari-ini');
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  });
+
+  /* ========== Utility Waktu & Lokasi ========== */
+  function buatWaktuTanggal(baseDate, timeStr) {
+    const [jam, menit] = String(timeStr).split(':').map(Number);
+    const d = new Date(baseDate);
+    d.setHours(jam || 0, menit || 0, 0, 0);
+    return d;
+  }
+
+  function formatTanggalIndo(dateStr) {
+    if (!dateStr) return '-';
+    const isoMatch = String(dateStr).match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (isoMatch) {
+      const d = new Date(Number(isoMatch[1]), Number(isoMatch[2]) - 1, Number(isoMatch[3]));
+      try {
+        return new Intl.DateTimeFormat('id-ID', {
+          day: 'numeric', month: 'long', year: 'numeric'
+        }).format(d);
+      } catch (e) {
+        return `${d.getDate()} ${NAMA_BULAN[d.getMonth() + 1]} ${d.getFullYear()}`;
+      }
+    }
+    return dateStr;
+  }
+
+  function normalisasi(teks) {
+    return (teks || '')
+      .toLowerCase()
+      .replace(/^(provinsi|kota|kabupaten|kab\.?)\s+/i, '')
+      .replace(/[^a-z0-9]/g, '');
+  }
+
+  function cariKecocokan(daftar, targetNama) {
+    const targetNorm = normalisasi(targetNama);
+    if (!targetNorm) return null;
+    let match = daftar.find(item => normalisasi(item) === targetNorm);
+    if (match) return match;
+    match = daftar.find(item => {
+      const itemNorm = normalisasi(item);
+      return itemNorm.includes(targetNorm) || targetNorm.includes(itemNorm);
+    });
+    return match || null;
+  }
+
+  function simpanLokasi(provinsi, kabkota) {
+    try {
+      localStorage.setItem(STORAGE_KEY_LOKASI, JSON.stringify({ provinsi, kabkota }));
+    } catch (e) {
+      console.warn('Tidak dapat menyimpan lokasi ke localStorage', e);
+    }
+  }
+
+  function ambilLokasiTersimpan() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY_LOKASI);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  /* ========== Render Kartu Jadwal Hari Ini ========== */
+  function renderTodayGrid(dataHariIni, nextKey = null) {
+    if (!dataHariIni) {
+      todayCard.classList.add('is-hidden');
+      return;
+    }
+
+    const skrg = new Date();
+    const items = [
+      { key: 'imsak', label: 'Imsak', time: dataHariIni.imsak, isRamadhanKey: isSedangRamadhan },
+      { key: 'subuh', label: 'Subuh', time: dataHariIni.subuh },
+      { key: 'terbit', label: 'Terbit', time: dataHariIni.terbit },
+      { key: 'dhuha', label: 'Dhuha', time: dataHariIni.dhuha },
+      { key: 'dzuhur', label: 'Dzuhur', time: dataHariIni.dzuhur },
+      { key: 'ashar', label: 'Ashar', time: dataHariIni.ashar },
+      { key: 'maghrib', label: 'Maghrib', time: dataHariIni.maghrib, isRamadhanKey: isSedangRamadhan },
+      { key: 'isya', label: 'Isya', time: dataHariIni.isya }
+    ];
+
+    todaySubtitle.textContent = `${dataHariIni.hari}, ${dataHariIni.tanggal_lengkap || dataHariIni.tanggal}`;
+    todayGrid.innerHTML = items.map(it => {
+      const waktu = buatWaktuTanggal(skrg, it.time);
+      const isNext = nextKey === it.key;
+      const isPassed = !isNext && skrg > waktu;
+      const classes = [
+        'prayer-tile',
+        isNext ? 'is-next' : '',
+        isPassed ? 'is-passed' : '',
+        (!isNext && it.isRamadhanKey) ? 'is-ramadhan-key' : ''
+      ].filter(Boolean).join(' ');
+
+      return `
+        <div class="${classes}">
+          <span class="pt-name">${it.label}</span>
+          <span class="pt-time">${escapeHtml(it.time)}</span>
+          ${isNext ? '<span class="pt-badge">Berikutnya</span>' : ''}
+        </div>
+      `;
+    }).join('');
+
+    todayCard.classList.remove('is-hidden');
+  }
+
+  /* ========== Countdown Ramadhan ========== */
+  async function muatCountdownRamadhan(provinsi, kabkota) {
+    if (timerRamadhanInterval) clearInterval(timerRamadhanInterval);
+
+    try {
+      const url = `${API_IMSAKIYAH}?provinsi=${encodeURIComponent(provinsi)}&kabkota=${encodeURIComponent(kabkota)}`;
+      const res = await fetch(url);
+      const json = await res.json();
+
+      if (json.code !== 200 || !json.data || !Array.isArray(json.data.imsakiyah) || !json.data.imsakiyah.length) {
+        throw new Error(json.message || 'Data imsakiyah tidak ditemukan');
+      }
+
+      const { hijriah, masehi, imsakiyah } = json.data;
+      const hariPertama = imsakiyah[0];
+      const tglTargetStr = hariPertama.tanggal_masehi || hariPertama.tanggal_lengkap || `${masehi}-02-08`;
+      const isoMatch = String(tglTargetStr).match(/^(\d{4}-\d{2}-\d{2})/);
+      const isoDateOnly = isoMatch ? isoMatch[1] : `${masehi}-02-08`;
+      const targetStart = new Date(`${isoDateOnly}T00:00:00+07:00`).getTime();
+      const targetEnd = targetStart + (30 * 24 * 60 * 60 * 1000);
+      const labelTanggal = formatTanggalIndo(tglTargetStr);
+
+      function update() {
+        const sekarang = Date.now();
+        const selisih = targetStart - sekarang;
+
+        if (sekarang >= targetStart && sekarang < targetEnd) {
+          isSedangRamadhan = true;
+          ramadhanBadge.textContent = `Ramadhan ${hijriah} H`;
+          dailyModeBadge.textContent = 'Mode Ramadhan';
+          rLabel.textContent = `Selamat Menunaikan Puasa Ramadhan ${hijriah} H`;
+          rSub.textContent = `${kabkota}, ${provinsi}`;
+          rTimer.classList.add('is-hidden');
+          ramadhanActiveBanner.style.display = 'flex';
+          ramadhanActiveText.textContent = 'Hitung mundur otomatis beralih ke Imsak & Buka Puasa (Maghrib)';
+          return;
+        }
+
+        isSedangRamadhan = false;
+        ramadhanActiveBanner.style.display = 'none';
+        dailyModeBadge.textContent = 'Waktu Berikutnya';
+
+        if (selisih <= 0) {
+          ramadhanBadge.textContent = `Ramadhan ${hijriah} H`;
+          rLabel.textContent = `Ramadhan ${hijriah} H Telah Berlalu`;
+          rSub.textContent = `${kabkota}, ${provinsi}`;
+          rTimer.classList.add('is-hidden');
+          clearInterval(timerRamadhanInterval);
+          return;
+        }
+
+        const hari = Math.floor(selisih / (1000 * 60 * 60 * 24));
+        const jam = Math.floor((selisih % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+        const menit = Math.floor((selisih % (1000 * 60 * 60)) / (1000 * 60));
+        const detik = Math.floor((selisih % (1000 * 60)) / 1000);
+
+        ramadhanBadge.textContent = `Menuju Ramadhan ${hijriah} H`;
+        rTimer.classList.remove('is-hidden');
+        rLabel.textContent = `1 Ramadhan ${hijriah} H — ${kabkota}`;
+        rSub.textContent = `Estimasi awal Ramadhan: ${labelTanggal}`;
+        rHari.textContent = String(hari).padStart(2, '0');
+        rJam.textContent = String(jam).padStart(2, '0');
+        rMenit.textContent = String(menit).padStart(2, '0');
+        rDetik.textContent = String(detik).padStart(2, '0');
+      }
+
+      update();
+      timerRamadhanInterval = setInterval(update, 1000);
+    } catch (err) {
+      console.error(err);
+      isSedangRamadhan = false;
+      ramadhanActiveBanner.style.display = 'none';
+      ramadhanBadge.textContent = 'Kalender Ramadhan';
+      rLabel.textContent = 'Data Ramadhan belum tersedia';
+      rSub.textContent = 'Periksa koneksi internet atau pilihan wilayah';
+      rTimer.classList.remove('is-hidden');
+      rHari.textContent = rJam.textContent = rMenit.textContent = rDetik.textContent = '--';
+    }
+  }
+
+  /* ========== Countdown Harian ========== */
+  function mulaiCountdownHarian(jadwalBulanan, namaKota) {
+    if (timerHarianInterval) clearInterval(timerHarianInterval);
+
+    let lastNextKey = null;
+
+    function update() {
+      const skrg = new Date();
+      const dataHariIni = jadwalBulanan.find(item => Number(item.tanggal) === skrg.getDate());
+      currentTodayData = dataHariIni || null;
+
+      if (!dataHariIni) {
+        cdLabel.textContent = 'Jadwal hari ini tidak ada di bulan ini';
+        cdSub.textContent = 'Pilih bulan & tahun berjalan';
+        cdJam.textContent = cdMenit.textContent = cdDetik.textContent = '--';
+        dailyProgressWrap.classList.add('is-hidden');
+        todayCard.classList.add('is-hidden');
+        return;
+      }
+
+      const daftarWaktu = isSedangRamadhan
+        ? [
+            { key: 'imsak', short: 'Imsak', nama: 'Menuju Waktu Imsak', jamStr: dataHariIni.imsak, waktu: buatWaktuTanggal(skrg, dataHariIni.imsak) },
+            { key: 'subuh', short: 'Subuh', nama: 'Menuju Sholat Subuh', jamStr: dataHariIni.subuh, waktu: buatWaktuTanggal(skrg, dataHariIni.subuh) },
+            { key: 'dzuhur', short: 'Dzuhur', nama: 'Menuju Sholat Dzuhur', jamStr: dataHariIni.dzuhur, waktu: buatWaktuTanggal(skrg, dataHariIni.dzuhur) },
+            { key: 'ashar', short: 'Ashar', nama: 'Menuju Sholat Ashar', jamStr: dataHariIni.ashar, waktu: buatWaktuTanggal(skrg, dataHariIni.ashar) },
+            { key: 'maghrib', short: 'Maghrib', nama: 'Menuju Buka Puasa (Maghrib)', jamStr: dataHariIni.maghrib, waktu: buatWaktuTanggal(skrg, dataHariIni.maghrib) },
+            { key: 'isya', short: 'Isya', nama: 'Menuju Sholat Isya', jamStr: dataHariIni.isya, waktu: buatWaktuTanggal(skrg, dataHariIni.isya) }
+          ]
+        : [
+            { key: 'subuh', short: 'Subuh', nama: 'Menuju Sholat Subuh', jamStr: dataHariIni.subuh, waktu: buatWaktuTanggal(skrg, dataHariIni.subuh) },
+            { key: 'dzuhur', short: 'Dzuhur', nama: 'Menuju Sholat Dzuhur', jamStr: dataHariIni.dzuhur, waktu: buatWaktuTanggal(skrg, dataHariIni.dzuhur) },
+            { key: 'ashar', short: 'Ashar', nama: 'Menuju Sholat Ashar', jamStr: dataHariIni.ashar, waktu: buatWaktuTanggal(skrg, dataHariIni.ashar) },
+            { key: 'maghrib', short: 'Maghrib', nama: 'Menuju Sholat Maghrib', jamStr: dataHariIni.maghrib, waktu: buatWaktuTanggal(skrg, dataHariIni.maghrib) },
+            { key: 'isya', short: 'Isya', nama: 'Menuju Sholat Isya', jamStr: dataHariIni.isya, waktu: buatWaktuTanggal(skrg, dataHariIni.isya) }
+          ];
+
+      let targetIdx = daftarWaktu.findIndex(item => skrg < item.waktu);
+      let target;
+      let prevItem;
+
+      if (targetIdx === -1) {
+        const besok = new Date(skrg);
+        besok.setDate(besok.getDate() + 1);
+        const dataBesok = jadwalBulanan.find(item => Number(item.tanggal) === besok.getDate()) || dataHariIni;
+
+        prevItem = daftarWaktu[daftarWaktu.length - 1];
+        target = isSedangRamadhan
+          ? { key: 'imsak', short: 'Imsak', nama: 'Menuju Imsak Besok', jamStr: dataBesok.imsak, waktu: buatWaktuTanggal(besok, dataBesok.imsak) }
+          : { key: 'subuh', short: 'Subuh', nama: 'Menuju Subuh Besok', jamStr: dataBesok.subuh, waktu: buatWaktuTanggal(besok, dataBesok.subuh) };
+      } else {
+        target = daftarWaktu[targetIdx];
+        if (targetIdx > 0) {
+          prevItem = daftarWaktu[targetIdx - 1];
+        } else {
+          const kemarin = new Date(skrg);
+          kemarin.setDate(kemarin.getDate() - 1);
+          const dataKemarin = jadwalBulanan.find(item => Number(item.tanggal) === kemarin.getDate()) || dataHariIni;
+          prevItem = { short: 'Isya', jamStr: dataKemarin.isya, waktu: buatWaktuTanggal(kemarin, dataKemarin.isya) };
+        }
+      }
+
+      const selisih = Math.max(0, target.waktu - skrg);
+      const jam = Math.floor(selisih / (1000 * 60 * 60));
+      const menit = Math.floor((selisih % (1000 * 60 * 60)) / (1000 * 60));
+      const detik = Math.floor((selisih % (1000 * 60)) / 1000);
+
+      cdLabel.textContent = `${target.nama} — ${namaKota}`;
+      cdSub.textContent = `Target pukul ${target.jamStr} waktu setempat`;
+      cdJam.textContent = String(jam).padStart(2, '0');
+      cdMenit.textContent = String(menit).padStart(2, '0');
+      cdDetik.textContent = String(detik).padStart(2, '0');
+
+      // Progress bar menuju waktu sholat berikutnya
+      const totalSpan = Math.max(1, target.waktu - prevItem.waktu);
+      const elapsed = Math.min(totalSpan, Math.max(0, skrg - prevItem.waktu));
+      const pct = Math.round((elapsed / totalSpan) * 100);
+      dailyProgressWrap.classList.remove('is-hidden');
+      dailyProgressFill.style.width = `${pct}%`;
+      progressFrom.textContent = `${prevItem.short} ${prevItem.jamStr}`;
+      progressTo.textContent = `${target.short} ${target.jamStr}`;
+
+      // Perbarui grid kartu hari ini hanya saat target berikutnya berubah (hemat DOM)
+      const nextKeyForToday = targetIdx === -1 ? null : target.key;
+      if (lastNextKey !== nextKeyForToday) {
+        lastNextKey = nextKeyForToday;
+        renderTodayGrid(dataHariIni, nextKeyForToday);
+      }
+
+      // Cek alarm sholat tepat pada menit yang cocok
+      if (alarmAktif) {
+        const jamMenitSkrg = `${String(skrg.getHours()).padStart(2, '0')}:${String(skrg.getMinutes()).padStart(2, '0')}`;
+        const kunciHari = `${skrg.toDateString()}-${jamMenitSkrg}`;
+        const waktuCocok = daftarWaktu.find(w => w.jamStr === jamMenitSkrg);
+        if (waktuCocok && alarmTerakhirBunyi !== kunciHari) {
+          alarmTerakhirBunyi = kunciHari;
+          kirimNotifikasiDanAlarm(waktuCocok.short || waktuCocok.key, waktuCocok.jamStr, namaKota);
+        }
+      }
+    }
+
+    update();
+    timerHarianInterval = setInterval(update, 1000);
+  }
+
+  /* ========== Render Jadwal Tabel & Kartu ========== */
+  function showLoadingSchedule() {
+    jadwalBody.innerHTML = Array.from({ length: 6 }).map(() => `
+      <tr>
+        <td><span class="skeleton" style="width: 85%"></span></td>
+        <td><span class="skeleton"></span></td>
+        <td><span class="skeleton"></span></td>
+        <td><span class="skeleton"></span></td>
+        <td><span class="skeleton"></span></td>
+        <td><span class="skeleton"></span></td>
+        <td><span class="skeleton"></span></td>
+        <td><span class="skeleton"></span></td>
+        <td><span class="skeleton"></span></td>
+      </tr>
+    `).join('');
+
+    cardsViewWrap.innerHTML = Array.from({ length: 4 }).map(() => `
+      <div class="day-card">
+        <div class="day-card-head"><span class="skeleton" style="width: 45%"></span></div>
+        <div class="day-card-times">
+          ${Array.from({ length: 8 }).map(() => `<div class="mini-time"><span class="skeleton" style="width: 70%; height: 10px"></span></div>`).join('')}
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function renderSchedule(jadwal, bulan, tahun) {
+    const tglSk = new Date().getDate();
+    const blnSk = new Date().getMonth() + 1;
+    const thnSk = new Date().getFullYear();
+    const hasToday = Number(bulan) === blnSk && Number(tahun) === thnSk;
+
+    btnJumpToday.classList.toggle('is-hidden', !hasToday);
+
+    // Render Tabel
+    jadwalBody.innerHTML = jadwal.map(item => {
+      const isToday = hasToday && Number(item.tanggal) === tglSk;
+      return `
+        <tr class="${isToday ? 'hari-ini' : ''}">
+          <td>
+            <div class="date-cell">
+              <span class="date-day">
+                ${escapeHtml(item.hari)}
+                ${isToday ? '<span class="badge-today">Hari Ini</span>' : ''}
+              </span>
+              <span class="date-full">${escapeHtml(item.tanggal_lengkap || item.tanggal)}</span>
+            </div>
+          </td>
+          <td class="col-highlight">${escapeHtml(item.imsak)}</td>
+          <td>${escapeHtml(item.subuh)}</td>
+          <td>${escapeHtml(item.terbit)}</td>
+          <td>${escapeHtml(item.dhuha)}</td>
+          <td>${escapeHtml(item.dzuhur)}</td>
+          <td>${escapeHtml(item.ashar)}</td>
+          <td class="col-highlight">${escapeHtml(item.maghrib)}</td>
+          <td>${escapeHtml(item.isya)}</td>
+        </tr>
+      `;
+    }).join('');
+
+    // Render Kartu
+    cardsViewWrap.innerHTML = jadwal.map(item => {
+      const isToday = hasToday && Number(item.tanggal) === tglSk;
+      return `
+        <article class="day-card ${isToday ? 'hari-ini' : ''}">
+          <div class="day-card-head">
+            <div>
+              <div class="day-card-title">${escapeHtml(item.hari)}, ${escapeHtml(item.tanggal_lengkap || item.tanggal)}</div>
+            </div>
+            ${isToday ? '<span class="badge-today">Hari Ini</span>' : `<span class="day-card-sub">Tgl ${escapeHtml(item.tanggal)}</span>`}
+          </div>
+          <div class="day-card-times">
+            <div class="mini-time is-key"><span>Imsak</span><strong>${escapeHtml(item.imsak)}</strong></div>
+            <div class="mini-time"><span>Subuh</span><strong>${escapeHtml(item.subuh)}</strong></div>
+            <div class="mini-time"><span>Terbit</span><strong>${escapeHtml(item.terbit)}</strong></div>
+            <div class="mini-time"><span>Dhuha</span><strong>${escapeHtml(item.dhuha)}</strong></div>
+            <div class="mini-time"><span>Dzuhur</span><strong>${escapeHtml(item.dzuhur)}</strong></div>
+            <div class="mini-time"><span>Ashar</span><strong>${escapeHtml(item.ashar)}</strong></div>
+            <div class="mini-time is-key"><span>Maghrib</span><strong>${escapeHtml(item.maghrib)}</strong></div>
+            <div class="mini-time"><span>Isya</span><strong>${escapeHtml(item.isya)}</strong></div>
+          </div>
+        </article>
+      `;
+    }).join('');
+  }
+
+  /* ========== Dropdown Provinsi & Kab/Kota ========== */
+  function renderKabKota(list) {
+    kabkotaSelect.innerHTML = '';
+    if (list.length === 0) {
+      kabkotaSelect.innerHTML = '<option value="">-- Tidak ditemukan --</option>';
+      return;
+    }
+    const defaultOpt = document.createElement('option');
+    defaultOpt.value = '';
+    defaultOpt.textContent = `-- Pilih Kab/Kota (${list.length}) --`;
+    kabkotaSelect.appendChild(defaultOpt);
+
+    list.forEach(nama => {
+      const opt = document.createElement('option');
+      opt.value = nama;
+      opt.textContent = nama;
+      kabkotaSelect.appendChild(opt);
+    });
+  }
+
+  async function loadProvinsi() {
+    setStatus('Memuat daftar provinsi...', 'info', true);
+    try {
+      const res = await fetch(`${API_SHALAT}/provinsi`);
+      const json = await res.json();
+      if (json.code !== 200) throw new Error(json.message || 'Gagal memuat provinsi');
+
+      daftarProvinsi = json.data;
+      provinsiSelect.innerHTML = '<option value="">-- Pilih Provinsi --</option>';
+      daftarProvinsi.forEach(prov => {
+        const opt = document.createElement('option');
+        opt.value = prov;
+        opt.textContent = prov;
+        provinsiSelect.appendChild(opt);
+      });
+
+      provinsiSelect.disabled = false;
+      return true;
+    } catch (err) {
+      activeLocationName.textContent = 'Koneksi bermasalah';
+      setStatus('Gagal memuat daftar provinsi. Periksa koneksi internet Anda.', 'error', false);
+      setFilterOpen(true);
+      console.error(err);
+      return false;
+    }
+  }
+
+  async function loadKabKota(provinsi) {
+    kabkotaSelect.disabled = true;
+    searchKota.disabled = true;
+    searchKota.value = '';
+    kabkotaSelect.innerHTML = '<option value="">Memuat...</option>';
+    setStatus(`Memuat daftar kabupaten/kota di ${provinsi}...`, 'info', true);
+
+    try {
+      const res = await fetch(`${API_SHALAT}/kabkota?provinsi=${encodeURIComponent(provinsi)}`);
+      const json = await res.json();
+      if (json.code !== 200) throw new Error(json.message || 'Gagal memuat kab/kota');
+
+      daftarKabKota = json.data;
+      renderKabKota(daftarKabKota);
+
+      kabkotaSelect.disabled = false;
+      searchKota.disabled = false;
+      setStatus(`Pilih kabupaten/kota di ${provinsi}.`, 'info', false);
+      return daftarKabKota;
+    } catch (err) {
+      setStatus('Gagal memuat daftar kabupaten/kota.', 'error', false);
+      console.error(err);
+      return [];
+    }
+  }
+
+  /* ========== Deteksi Lokasi Otomatis ========== */
+  async function deteksiLokasiOtomatis() {
+    if (!navigator.geolocation) {
+      activeLocationName.textContent = 'Pilih lokasi manual';
+      setStatus('Browser tidak mendukung lokasi otomatis. Silakan pilih provinsi & kota secara manual.', 'warning', false);
+      setFilterOpen(true);
+      return;
+    }
+
+    btnLokasiOtomatis.disabled = true;
+    setStatus('Meminta izin akses lokasi perangkat Anda...', 'info', true);
+
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        const { latitude, longitude } = pos.coords;
+        setStatus('Lokasi ditemukan. Mengenali provinsi & kota...', 'info', true);
+
+        try {
+          const geoRes = await fetch(
+            `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}&zoom=10&accept-language=id`
+          );
+          const geoJson = await geoRes.json();
+          const addr = geoJson.address || {};
+
+          const namaProv = addr.state || '';
+          const kandidatKota = [addr.city, addr.county, addr.town, addr.municipality, addr.city_district].filter(Boolean);
+
+          const provCocok = cariKecocokan(daftarProvinsi, namaProv);
+          if (!provCocok) {
+            activeLocationName.textContent = 'Pilih lokasi manual';
+            setStatus(`Provinsi "${namaProv || 'tidak diketahui'}" belum cocok otomatis. Silakan pilih manual.`, 'warning', false);
+            setFilterOpen(true);
+            btnLokasiOtomatis.disabled = false;
+            return;
+          }
+
+          provinsiSelect.value = provCocok;
+          const listKota = await loadKabKota(provCocok);
+
+          let kotaCocok = null;
+          for (const kandidat of kandidatKota) {
+            kotaCocok = cariKecocokan(listKota, kandidat);
+            if (kotaCocok) break;
+          }
+
+          if (kotaCocok) {
+            kabkotaSelect.value = kotaCocok;
+            simpanLokasi(provCocok, kotaCocok);
+            await loadJadwal();
+            setStatus(`Lokasi otomatis terdeteksi & tersimpan: ${kotaCocok}, ${provCocok}.`, 'success', false);
+          } else {
+            activeLocationName.textContent = provCocok;
+            setStatus(`Provinsi ${provCocok} terdeteksi. Silakan pilih kab/kota secara manual.`, 'warning', false);
+            setFilterOpen(true);
+          }
+        } catch (err) {
+          console.error(err);
+          activeLocationName.textContent = 'Pilih lokasi manual';
+          setStatus('Gagal membaca nama wilayah dari koordinat. Silakan pilih manual.', 'error', false);
+          setFilterOpen(true);
+        } finally {
+          btnLokasiOtomatis.disabled = false;
+        }
+      },
+      (err) => {
+        btnLokasiOtomatis.disabled = false;
+        setFilterOpen(true);
+        if (!kabkotaSelect.value) activeLocationName.textContent = 'Pilih lokasi manual';
+        if (err.code === err.PERMISSION_DENIED) {
+          setStatus('Izin lokasi belum diberikan. Anda tetap bisa memilih provinsi & kota secara manual.', 'warning', false);
+        } else {
+          setStatus('Gagal mendapatkan lokasi. Silakan pilih provinsi & kota secara manual.', 'warning', false);
+        }
+      },
+      { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 }
+    );
+  }
+
+  /* ========== Event Form ========== */
+  provinsiSelect.addEventListener('change', (e) => {
+    const prov = e.target.value;
+    if (prov) {
+      loadKabKota(prov);
+    } else {
+      daftarKabKota = [];
+      kabkotaSelect.innerHTML = '<option value="">-- Pilih Kab/Kota --</option>';
+      kabkotaSelect.disabled = true;
+      searchKota.disabled = true;
+    }
+  });
+
+  searchKota.addEventListener('input', (e) => {
+    const keyword = e.target.value.toLowerCase().trim();
+    const filtered = daftarKabKota.filter(nama => nama.toLowerCase().includes(keyword));
+    renderKabKota(filtered);
+    if (filtered.length === 1) {
+      kabkotaSelect.value = filtered[0];
+    }
+  });
+
+  /* ========== Muat Jadwal Sholat ========== */
+  async function loadJadwal() {
+    const provinsi = provinsiSelect.value;
+    const kabkota = kabkotaSelect.value;
+    const bulan = bulanSelect.value;
+    const tahun = tahunInput.value;
+
+    if (!provinsi || !kabkota) {
+      setStatus('Silakan pilih provinsi dan kabupaten/kota terlebih dahulu.', 'warning', false);
+      setFilterOpen(true);
+      if (!provinsi) provinsiSelect.focus();
+      else kabkotaSelect.focus();
+      return;
+    }
+
+    simpanLokasi(provinsi, kabkota);
+    activeLocationName.textContent = `${kabkota}, ${provinsi}`;
+    setStatus('Mengambil jadwal sholat...', 'info', true);
+    btnCari.disabled = true;
+    showLoadingSchedule();
+
+    try {
+      const url = `${API_SHALAT}?provinsi=${encodeURIComponent(provinsi)}&kabkota=${encodeURIComponent(kabkota)}&bulan=${bulan}&tahun=${tahun}`;
+      const res = await fetch(url);
+      const json = await res.json();
+      if (json.code !== 200 || !json.data) throw new Error(json.message || 'Jadwal tidak ditemukan');
+
+      const { jadwal, bulan_nama } = json.data;
+      currentJadwal = jadwal;
+      const namaBln = bulan_nama || NAMA_BULAN[Number(bulan)] || bulan;
+
+      monthlyTitle.textContent = `Jadwal ${namaBln} ${tahun}`;
+      monthlySubtitle.textContent = `${kabkota}, ${provinsi}`;
+      setStatus(`Menampilkan jadwal ${kabkota}, ${provinsi} — ${namaBln} ${tahun}`, 'success', false);
+
+      renderSchedule(jadwal, bulan, tahun);
+
+      // Tutup panel filter di layar HP agar hasil jadwal langsung terlihat lega
+      if (window.innerWidth < 840) {
+        setFilterOpen(false);
+      }
+
+      await muatCountdownRamadhan(provinsi, kabkota);
+
+      const now = new Date();
+      if (Number(bulan) === now.getMonth() + 1 && Number(tahun) === now.getFullYear()) {
+        mulaiCountdownHarian(jadwal, kabkota);
+      } else {
+        if (timerHarianInterval) clearInterval(timerHarianInterval);
+        cdLabel.textContent = 'Hitung mundur aktif untuk bulan ini';
+        cdSub.textContent = `Ubah periode ke ${NAMA_BULAN[now.getMonth() + 1]} ${now.getFullYear()}`;
+        cdJam.textContent = cdMenit.textContent = cdDetik.textContent = '--';
+        dailyProgressWrap.classList.add('is-hidden');
+        todayCard.classList.add('is-hidden');
+      }
+    } catch (err) {
+      setStatus('Gagal memuat jadwal sholat. Periksa koneksi atau pilihan wilayah.', 'error', false);
+      jadwalBody.innerHTML = '<tr><td colspan="9" class="empty-state">Data tidak tersedia. Silakan coba lagi.</td></tr>';
+      cardsViewWrap.innerHTML = '<div class="empty-state">Data tidak tersedia. Silakan coba lagi.</div>';
+      todayCard.classList.add('is-hidden');
+      console.error(err);
+    } finally {
+      btnCari.disabled = false;
+    }
+  }
+
+  btnCari.addEventListener('click', loadJadwal);
+  btnLokasiOtomatis.addEventListener('click', deteksiLokasiOtomatis);
+
+  /* ========== Alarm & Notifikasi Sholat ========== */
+  function updateTampilanTombolAlarm() {
+    if (alarmAktif) {
+      alarmBtnText.textContent = 'Alarm Aktif';
+      btnAlarm.classList.add('aktif');
+      btnAlarm.setAttribute('aria-pressed', 'true');
+      btnAlarm.setAttribute('title', 'Alarm aktif — klik untuk mematikan');
+      iconBellOff.classList.add('is-hidden');
+      iconBellOn.classList.remove('is-hidden');
+      alarmNote.classList.add('is-visible');
+    } else {
+      alarmBtnText.textContent = 'Aktifkan Alarm';
+      btnAlarm.classList.remove('aktif');
+      btnAlarm.setAttribute('aria-pressed', 'false');
+      btnAlarm.setAttribute('title', 'Aktifkan alarm sholat');
+      iconBellOff.classList.remove('is-hidden');
+      iconBellOn.classList.add('is-hidden');
+      alarmNote.classList.remove('is-visible');
+    }
+  }
+
+  function hentikanSuaraAzan() {
+    [audioAzanSubuh, audioAzanMaghrib].forEach(el => {
+      try {
+        el.pause();
+        el.currentTime = 0;
+      } catch (e) {}
+    });
+  }
+
+  // Fungsi memutar suara sesuai waktu sholat
+  function bunyikanSuaraAlarm(judulWaktu = '') {
+    const waktuLower = judulWaktu.toLowerCase();
+
+    try {
+      // Hentikan dulu jika ada audio yang masih berjalan
+      hentikanSuaraAzan();
+
+      if (waktuLower.includes('subuh')) {
+        audioAzanSubuh.muted = false;
+        audioAzanSubuh.volume = 1;
+        audioAzanSubuh.play().catch(() => bunyiCadangan());
+      } else if (waktuLower.includes('maghrib')) {
+        audioAzanMaghrib.muted = false;
+        audioAzanMaghrib.volume = 1;
+        audioAzanMaghrib.play().catch(() => bunyiCadangan());
+      } else {
+        // Untuk Dzuhur, Ashar, Isya, atau Imsak: pakai bunyi nada lembut
+        bunyiCadangan();
+      }
+    } catch (e) {
+      console.warn('Gagal memutar file azan:', e);
+      bunyiCadangan();
+    }
+  }
+
+  // Nada cadangan jika file MP3 belum ada / diblokir browser
+  function bunyiCadangan() {
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+
+      const beep = (delay, freq, dur) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.3, audioCtx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(audioCtx.currentTime + delay);
+        osc.stop(audioCtx.currentTime + delay + dur);
+      };
+
+      beep(0, 660, 0.5);
+      beep(0.6, 880, 0.5);
+      beep(1.2, 660, 0.8);
+    } catch (e) {
+      console.warn('Tidak dapat memutar nada cadangan:', e);
+    }
+  }
+
+  function kirimNotifikasiDanAlarm(judulWaktu, jamStr, namaKota) {
+    bunyikanSuaraAlarm(judulWaktu);
+    if ('Notification' in window && Notification.permission === 'granted') {
+      new Notification(`Waktunya ${judulWaktu}!`, {
+        body: `Telah masuk waktu ${judulWaktu} pukul ${jamStr} untuk wilayah ${namaKota}.`,
+        requireInteraction: true
+      });
+    }
+  }
+
+  btnAlarm.addEventListener('click', async () => {
+    if (!alarmAktif) {
+      // Unlock audio MP3 secara senyap agar nanti bisa autoplay tanpa diblokir browser
+      [audioAzanSubuh, audioAzanMaghrib].forEach(el => {
+        try {
+          el.muted = true;
+          el.volume = 1;
+          const p = el.play();
+          if (p && typeof p.then === 'function') {
+            p.then(() => {
+              el.pause();
+              el.currentTime = 0;
+              el.muted = false;
+            }).catch(() => {
+              el.muted = false;
+            });
+          } else {
+            el.muted = false;
+          }
+        } catch (e) {
+          el.muted = false;
+        }
+      });
+
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') await audioCtx.resume();
+      } catch (e) {
+        console.warn('AudioContext tidak tersedia:', e);
+      }
+
+      if ('Notification' in window) {
+        try {
+          const izin = await Notification.requestPermission();
+          if (izin !== 'granted') {
+            setStatus('Izin notifikasi ditolak. Suara azan hanya berbunyi jika tab ini tetap terbuka.', 'warning', false);
+          }
+        } catch (e) {
+          console.warn('Gagal meminta izin notifikasi:', e);
+        }
+      }
+
+      alarmAktif = true;
+      try { localStorage.setItem(STORAGE_KEY_ALARM, 'true'); } catch (e) {}
+      bunyiCadangan(); // Bunyi singkat tanda alarm berhasil aktif
+    } else {
+      alarmAktif = false;
+      try { localStorage.setItem(STORAGE_KEY_ALARM, 'false'); } catch (e) {}
+      // Hentikan azan jika sedang berbunyi
+      hentikanSuaraAzan();
+    }
+    updateTampilanTombolAlarm();
+  });
+
+  /* ========== Inisialisasi ========== */
+  async function init() {
+    updateTampilanTombolAlarm();
+    const ok = await loadProvinsi();
+    if (!ok) return;
+
+    const saved = ambilLokasiTersimpan();
+    if (saved && saved.provinsi && saved.kabkota && daftarProvinsi.includes(saved.provinsi)) {
+      provinsiSelect.value = saved.provinsi;
+      const listKota = await loadKabKota(saved.provinsi);
+      if (listKota.includes(saved.kabkota)) {
+        kabkotaSelect.value = saved.kabkota;
+        activeLocationName.textContent = `${saved.kabkota}, ${saved.provinsi}`;
+        await loadJadwal();
+        return;
+      }
+    }
+
+    deteksiLokasiOtomatis();
+  }
+
+  init();
+</script>
+
+<!-- Firebase App & Analytics -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+  import { getAnalytics, isSupported } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-analytics.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyCRG0TJj-3fEylvOJcoVSO5GL8uEtYju1Y",
+    authDomain: "jadwal-sholat-bacbe.firebaseapp.com",
+    projectId: "jadwal-sholat-bacbe",
+    storageBucket: "jadwal-sholat-bacbe.firebasestorage.app",
+    messagingSenderId: "268158870736",
+    appId: "1:268158870736:web:80989c7d7a4d3396496ad5",
+    measurementId: "G-9FN0SFWT8E"
+  };
+
+  const app = initializeApp(firebaseConfig);
+
+  // Jalankan Analytics hanya jika didukung oleh browser & protokol (http/https)
+  isSupported()
+    .then((supported) => {
+      if (supported) getAnalytics(app);
+    })
+    .catch((err) => {
+      console.warn("Firebase Analytics tidak aktif:", err);
+    });
+</script>
+
+</body>
+</html>
