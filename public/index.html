@@ -3063,12 +3063,15 @@
       btnAlarm.setAttribute('title', 'Alarm aktif — klik untuk mematikan');
       iconBellOff.classList.add('is-hidden');
       iconBellOn.classList.remove('is-hidden');
-      if (noteSpan) {
-        noteSpan.innerHTML = isCapacitorLocalNotificationsAvailable()
-          ? '<strong>Alarm Aktif!</strong> Notifikasi &amp; suara azan sudah dijadwalkan otomatis di perangkat Android Anda (Subuh: azan Subuh; Dzuhur, Ashar, Maghrib, Isya, &amp; Imsak: azan Maghrib).'
-          : '<strong>Alarm Aktif!</strong> Agar alarm tetap berbunyi di latar belakang pada browser, mohon <strong>jangan tutup tab/jendela ini</strong> dan izinkan notifikasi browser.';
+      if (isCapacitorLocalNotificationsAvailable()) {
+        // Di APK Android tidak perlu menampilkan kotak catatan alarm aktif
+        alarmNote.classList.remove('is-visible');
+      } else {
+        if (noteSpan) {
+          noteSpan.innerHTML = '<strong>Alarm Aktif!</strong> Agar alarm tetap berbunyi di latar belakang pada browser, mohon <strong>jangan tutup tab/jendela ini</strong> dan izinkan notifikasi browser.';
+        }
+        alarmNote.classList.add('is-visible');
       }
-      alarmNote.classList.add('is-visible');
     } else {
       alarmBtnText.textContent = 'Aktifkan Alarm';
       btnAlarm.classList.remove('aktif');
@@ -3275,7 +3278,7 @@
 
 <!-- Cek Update Aplikasi (Capgo Capacitor Updater) -->
 <script>
-  const APP_VERSION = "1.0.6"; // Naikkan angka ini setiap kali Anda mau rilis update
+  const APP_VERSION = "1.0.7"; // Naikkan angka ini setiap kali Anda mau rilis update
   const UPDATE_JSON_URL = "https://raw.githubusercontent.com/kenzodchjandcuh/jadwal-sholat-apk/main/version.json";
 
   function tampilkanPopupUpdate(opts = {}) {

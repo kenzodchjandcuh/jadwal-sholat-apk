@@ -1,6 +1,6 @@
 {
-  "version": "1.0.6",
-  "url": "https://github.com/kenzodchjandcuh/jadwal-sholat-apk/releases/latest/download/update.zip",
-  "checksum": "403e3fc77963bcb52da8a810bad5031fb34e9bbf386436c82e517a708fa604ac",
-  "note": "update"
+    "version":  "1.0.7",
+    "url":  "https://github.com/kenzodchjandcuh/jadwal-sholat-apk/releases/latest/download/update.zip",
+    "checksum":  "c7e1e46c59abc03300fcfb1f34e989750c5ec50f49675874cde5fc9e4cc7838c",
+    "note":  "Hapus catatan teks alarm aktif di Android"
 }
