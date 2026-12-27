@@ -3103,12 +3103,13 @@
       // Wajib dipanggil agar aplikasi tidak di-rollback otomatis
       await CapacitorUpdater.notifyAppReady();
 
-      const res = await fetch(UPDATE_JSON_URL + "?t=" + Date.now());
+      const res = await fetch(UPDATE_JSON_URL + "?t=" + Date.now(), { cache: "no-store" });
       if (!res.ok) return;
-      const contentType = res.headers.get("content-type") || "";
-      if (!contentType.includes("application/json")) return;
 
-      const data = await res.json();
+      // Parse dari teks agar tetap jalan walau server (mis. raw.githubusercontent.com)
+      // mengirim header Content-Type: text/plain bukan application/json
+      const rawText = await res.text();
+      const data = JSON.parse(rawText);
 
       // Jika versi di server berbeda dengan versi yang terinstal
       if (data && data.version && data.url && data.version !== APP_VERSION) {
