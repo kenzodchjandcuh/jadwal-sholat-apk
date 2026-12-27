@@ -1540,6 +1540,192 @@
       box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.4);
     }
 
+    /* ========== Popup Modal Update Aplikasi ========== */
+    .update-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(9, 17, 20, 0.58);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      opacity: 0;
+      transition: opacity 0.22s ease;
+    }
+
+    .update-backdrop.is-open {
+      display: flex;
+      opacity: 1;
+      animation: update-fade-in 0.22s ease;
+    }
+
+    @keyframes update-fade-in {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .update-modal {
+      position: relative;
+      width: 100%;
+      max-width: 360px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 24px 20px 20px;
+      text-align: center;
+      color: var(--text);
+      box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.35);
+      overflow: hidden;
+      animation: update-pop-in 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .update-modal::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+      background: linear-gradient(90deg, var(--hero-1), var(--primary), var(--accent-gold));
+    }
+
+    .update-modal.is-error::before {
+      background: linear-gradient(90deg, #dc2626, #f87171);
+    }
+
+    @keyframes update-pop-in {
+      from { opacity: 0; transform: translateY(14px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .update-icon-wrap {
+      width: 58px;
+      height: 58px;
+      margin: 2px auto 14px;
+      border-radius: 18px;
+      display: grid;
+      place-items: center;
+      background: var(--primary-light);
+      color: var(--primary);
+      border: 1px solid var(--primary-border);
+    }
+
+    .update-modal.is-error .update-icon-wrap {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      border-color: var(--danger-border);
+    }
+
+    .update-spinner {
+      width: 26px;
+      height: 26px;
+      border: 3px solid var(--primary-border);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+    }
+
+    .update-version-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      margin-bottom: 10px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-gold-soft);
+      color: var(--accent-gold-text);
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+
+    .update-title {
+      margin: 0 0 8px;
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.3;
+    }
+
+    .update-message {
+      margin: 0 0 18px;
+      font-size: 0.87rem;
+      line-height: 1.5;
+      color: var(--text-secondary);
+      white-space: pre-line;
+      word-break: break-word;
+    }
+
+    .update-modal.is-error .update-message {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      border: 1px solid var(--danger-border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.8rem;
+      text-align: left;
+    }
+
+    .update-progress-track {
+      display: none;
+      width: 100%;
+      height: 7px;
+      margin: -4px 0 18px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .update-progress-track.is-visible {
+      display: block;
+    }
+
+    .update-progress-bar {
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 42%;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(90deg, var(--hero-1), var(--primary), #2dd4bf);
+      animation: update-indeterminate 1.25s ease-in-out infinite;
+    }
+
+    .update-progress-bar.is-done {
+      width: 100%;
+      animation: none;
+      transition: width 0.3s ease;
+    }
+
+    @keyframes update-indeterminate {
+      0% { transform: translateX(-110%); }
+      100% { transform: translateX(260%); }
+    }
+
+    .update-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .update-actions.is-single {
+      grid-template-columns: 1fr;
+    }
+
+    .update-actions.is-hidden {
+      display: none;
+    }
+
+    .update-actions .btn {
+      width: 100%;
+      min-height: 44px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+    }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         animation-duration: 0.01ms !important;
@@ -3092,12 +3278,105 @@
   const APP_VERSION = "1.0.4"; // Naikkan angka ini setiap kali Anda mau rilis update
   const UPDATE_JSON_URL = "https://raw.githubusercontent.com/kenzodchjandcuh/jadwal-sholat-apk/main/version.json";
 
+  function tampilkanPopupUpdate(opts = {}) {
+    const backdrop = document.getElementById("updateModalBackdrop");
+    const modal = document.getElementById("updateModal");
+    const iconWrap = document.getElementById("updateIconWrap");
+    const badge = document.getElementById("updateVersionBadge");
+    const title = document.getElementById("updateTitle");
+    const message = document.getElementById("updateMessage");
+    const progressTrack = document.getElementById("updateProgressTrack");
+    const progressBar = document.getElementById("updateProgressBar");
+    const actions = document.getElementById("updateActions");
+    const btnCancel = document.getElementById("btnUpdateCancel");
+    const btnConfirm = document.getElementById("btnUpdateConfirm");
+
+    if (!backdrop || !modal) return;
+
+    modal.classList.toggle("is-error", opts.state === "error");
+
+    // Ikon sesuai status popup
+    if (opts.state === "loading") {
+      iconWrap.innerHTML = '<div class="update-spinner" aria-hidden="true"></div>';
+    } else if (opts.state === "success") {
+      iconWrap.innerHTML = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+    } else if (opts.state === "error") {
+      iconWrap.innerHTML = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>';
+    } else {
+      iconWrap.innerHTML = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>';
+    }
+
+    // Badge versi
+    if (opts.version) {
+      badge.textContent = `Versi ${opts.version}`;
+      badge.style.display = "inline-flex";
+    } else {
+      badge.style.display = "none";
+    }
+
+    title.textContent = opts.title || "Update Tersedia";
+    message.textContent = opts.message || "";
+
+    // Progress bar saat unduh / menerapkan
+    const showProgress = opts.state === "loading" || opts.state === "success";
+    progressTrack.classList.toggle("is-visible", showProgress);
+    progressBar.classList.toggle("is-done", opts.state === "success");
+
+    // Tombol aksi
+    if (opts.state === "loading" || opts.state === "success") {
+      actions.classList.add("is-hidden");
+    } else if (opts.state === "error") {
+      actions.classList.remove("is-hidden");
+      actions.classList.add("is-single");
+      btnCancel.style.display = "none";
+      btnConfirm.textContent = "Tutup";
+      btnConfirm.onclick = () => tutupPopupUpdate();
+    } else {
+      actions.classList.remove("is-hidden", "is-single");
+      btnCancel.style.display = "";
+      btnCancel.textContent = "Nanti";
+      btnConfirm.textContent = "Update Sekarang";
+      btnCancel.onclick = () => {
+        tutupPopupUpdate();
+        if (typeof opts.onCancel === "function") opts.onCancel();
+      };
+      btnConfirm.onclick = () => {
+        if (typeof opts.onConfirm === "function") opts.onConfirm();
+      };
+    }
+
+    backdrop.classList.add("is-open");
+    backdrop.setAttribute("aria-hidden", "false");
+  }
+
+  function tutupPopupUpdate() {
+    const backdrop = document.getElementById("updateModalBackdrop");
+    if (!backdrop) return;
+    backdrop.classList.remove("is-open");
+    backdrop.setAttribute("aria-hidden", "true");
+  }
+
+  function konfirmasiUpdatePopup(data) {
+    return new Promise((resolve) => {
+      tampilkanPopupUpdate({
+        state: "prompt",
+        version: data.version,
+        title: "Update Baru Tersedia!",
+        message: `${data.note || "Perbaikan bug dan pembaruan fitur."}\n\nUnduh dan terapkan pembaruan sekarang?`,
+        onConfirm: () => resolve(true),
+        onCancel: () => resolve(false)
+      });
+    });
+  }
+
   async function cekUpdateAplikasi() {
     // Pastikan kode hanya berjalan di dalam APK (Capacitor), bukan di browser biasa
     if (!window.Capacitor || !window.Capacitor.isNativePlatform()) return;
 
     const { CapacitorUpdater } = window.Capacitor.Plugins || {};
     if (!CapacitorUpdater) return;
+
+    let data = null;
 
     try {
       // Wajib dipanggil agar aplikasi tidak di-rollback otomatis
@@ -3109,26 +3388,47 @@
       // Parse dari teks agar tetap jalan walau server (mis. raw.githubusercontent.com)
       // mengirim header Content-Type: text/plain bukan application/json
       const rawText = await res.text();
-      const data = JSON.parse(rawText);
-
-      // Jika versi di server berbeda dengan versi yang terinstal
-      if (data && data.version && data.url && data.version !== APP_VERSION) {
-        const mauUpdate = confirm(
-          `Update baru tersedia (v${data.version})!\n${data.note || "Perbaikan dan pembaruan fitur."}\n\nUnduh dan terapkan sekarang?`
-        );
-
-        if (mauUpdate) {
-          const update = await CapacitorUpdater.download({
-            url: data.url,
-            version: data.version,
-          });
-          await CapacitorUpdater.set(update);
-          alert("Update selesai! Aplikasi akan dimuat ulang.");
-        }
-      }
+      data = JSON.parse(rawText);
     } catch (err) {
       // Kalau sedang offline atau gagal cek, diamkan saja agar aplikasi tetap jalan normal
       console.log("Cek update dilewati (offline/error):", err);
+      return;
+    }
+
+    // Jika versi di server berbeda dengan versi yang terinstal
+    if (data && data.version && data.url && data.version !== APP_VERSION) {
+      const mauUpdate = await konfirmasiUpdatePopup(data);
+      if (!mauUpdate) return;
+
+      try {
+        tampilkanPopupUpdate({
+          state: "loading",
+          version: data.version,
+          title: "Mengunduh Update...",
+          message: "Mulai mengunduh update, mohon tunggu..."
+        });
+
+        const bundle = await CapacitorUpdater.download({
+          url: data.url, // Mengarah ke .../releases/latest/download/update.zip
+          version: data.version,
+        });
+
+        tampilkanPopupUpdate({
+          state: "success",
+          version: data.version,
+          title: "Download Selesai!",
+          message: "Download selesai! Menerapkan update..."
+        });
+
+        await CapacitorUpdater.set(bundle);
+      } catch (err) {
+        tampilkanPopupUpdate({
+          state: "error",
+          version: data.version,
+          title: "Gagal Update",
+          message: "Gagal update: " + (err && err.message ? err.message : JSON.stringify(err))
+        });
+      }
     }
   }
 
@@ -3257,6 +3557,23 @@
     if (alignedPill) alignedPill.classList.toggle("is-visible", isAligned);
   }
 </script>
+
+<!-- Popup Modal Update Aplikasi -->
+<div class="update-backdrop" id="updateModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="updateTitle" aria-hidden="true">
+  <div class="update-modal" id="updateModal">
+    <div class="update-icon-wrap" id="updateIconWrap"></div>
+    <div class="update-version-badge" id="updateVersionBadge">Versi 1.0.4</div>
+    <h3 class="update-title" id="updateTitle">Update Baru Tersedia!</h3>
+    <p class="update-message" id="updateMessage"></p>
+    <div class="update-progress-track" id="updateProgressTrack" aria-hidden="true">
+      <div class="update-progress-bar" id="updateProgressBar"></div>
+    </div>
+    <div class="update-actions" id="updateActions">
+      <button type="button" class="btn btn-outline" id="btnUpdateCancel">Nanti</button>
+      <button type="button" class="btn btn-primary" id="btnUpdateConfirm">Update Sekarang</button>
+    </div>
+  </div>
+</div>
 
 </body>
 </html>
