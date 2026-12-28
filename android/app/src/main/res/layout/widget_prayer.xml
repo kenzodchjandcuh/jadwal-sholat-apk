@@ -6,16 +6,17 @@
     android:background="@drawable/bg_widget_prayer"
     android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:paddingStart="18dp"
-    android:paddingTop="14dp"
-    android:paddingEnd="18dp"
-    android:paddingBottom="14dp">
+    android:paddingStart="16dp"
+    android:paddingTop="8dp"
+    android:paddingEnd="16dp"
+    android:paddingBottom="8dp">
 
     <!-- Bagian Kiri: Label, Nama Waktu, Kota -->
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
+        android:gravity="center_vertical"
         android:orientation="vertical">
 
         <TextView
@@ -25,12 +26,13 @@
             android:background="@drawable/bg_pill_translucent"
             android:ellipsize="end"
             android:fontFamily="sans-serif-medium"
+            android:includeFontPadding="false"
             android:letterSpacing="0.06"
             android:maxLines="1"
-            android:paddingStart="8dp"
-            android:paddingTop="2dp"
-            android:paddingEnd="8dp"
-            android:paddingBottom="2dp"
+            android:paddingStart="7dp"
+            android:paddingTop="1dp"
+            android:paddingEnd="7dp"
+            android:paddingBottom="1dp"
             android:text="BERIKUTNYA"
             android:textColor="#CCFBF1"
             android:textSize="9sp"
@@ -40,25 +42,28 @@
             android:id="@+id/widgetPrayerName"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
+            android:layout_marginTop="2dp"
             android:ellipsize="end"
             android:fontFamily="sans-serif-medium"
+            android:includeFontPadding="false"
             android:maxLines="1"
             android:text="Subuh"
             android:textColor="#FFFFFF"
-            android:textSize="20sp"
+            android:textSize="18sp"
             android:textStyle="bold" />
 
         <TextView
             android:id="@+id/widgetCity"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:alpha="0.82"
+            android:layout_marginTop="1dp"
+            android:alpha="0.86"
             android:ellipsize="end"
+            android:includeFontPadding="false"
             android:maxLines="1"
             android:text="Buka aplikasi untuk atur lokasi"
             android:textColor="#CCFBF1"
-            android:textSize="11sp" />
+            android:textSize="10.5sp" />
     </LinearLayout>
 
     <!-- Bagian Kanan: Jam Sholat & Hitung Mundur Live -->
@@ -66,7 +71,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="12dp"
-        android:gravity="end"
+        android:gravity="end|center_vertical"
         android:orientation="vertical">
 
         <TextView
@@ -74,21 +79,24 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:fontFamily="sans-serif-medium"
+            android:includeFontPadding="false"
             android:letterSpacing="-0.02"
             android:text="--:--"
             android:textColor="#FFFFFF"
-            android:textSize="28sp"
+            android:textSize="25sp"
             android:textStyle="bold" />
 
         <Chronometer
             android:id="@+id/widgetCountdown"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
             android:countDown="true"
             android:fontFamily="sans-serif-medium"
             android:format="- %s"
+            android:includeFontPadding="false"
             android:textColor="#FDE68A"
-            android:textSize="12sp"
+            android:textSize="11sp"
             android:visibility="gone" />
     </LinearLayout>
 </LinearLayout>
