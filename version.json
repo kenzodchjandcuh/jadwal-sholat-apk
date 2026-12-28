@@ -1,6 +1,8 @@
 {
-    "version":  "1.0.7",
+    "version":  "1.0.8",
     "url":  "https://github.com/kenzodchjandcuh/jadwal-sholat-apk/releases/latest/download/update.zip",
-    "checksum":  "c7e1e46c59abc03300fcfb1f34e989750c5ec50f49675874cde5fc9e4cc7838c",
-    "note":  "Hapus catatan teks alarm aktif di Android"
+    "checksum":  "be089bff20fa373feb0408def796c71d9d586f9a02645dcd760b8d8802fc62ec",
+    "note":  "Navigasi glass bawah, pemisahan tab, widget \u0026 alarm layar kunci",
+    "requireNative":  true,
+    "apkUrl":  "https://github.com/kenzodchjandcuh/jadwal-sholat-apk/releases/latest/download/app-debug.apk"
 }

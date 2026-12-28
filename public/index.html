@@ -3619,7 +3619,7 @@
 
 <!-- Cek Update Aplikasi (Capgo Capacitor Updater) -->
 <script>
-  const APP_VERSION = "1.0.7"; // Naikkan angka ini setiap kali Anda mau rilis update
+  const APP_VERSION = "1.0.8"; // Naikkan angka ini setiap kali Anda mau rilis update
   const UPDATE_JSON_URL = "https://raw.githubusercontent.com/kenzodchjandcuh/jadwal-sholat-apk/main/version.json";
 
   function tampilkanPopupUpdate(opts = {}) {
@@ -3678,8 +3678,8 @@
     } else {
       actions.classList.remove("is-hidden", "is-single");
       btnCancel.style.display = "";
-      btnCancel.textContent = "Nanti";
-      btnConfirm.textContent = "Update Sekarang";
+      btnCancel.textContent = opts.cancelText || "Nanti";
+      btnConfirm.textContent = opts.confirmText || "Update Sekarang";
       btnCancel.onclick = () => {
         tutupPopupUpdate();
         if (typeof opts.onCancel === "function") opts.onCancel();
@@ -3713,11 +3713,26 @@
     });
   }
 
+  function konfirmasiUpdateApkPopup(data) {
+    return new Promise((resolve) => {
+      tampilkanPopupUpdate({
+        state: "prompt",
+        version: data.version,
+        title: "Pembaruan Fitur Native Tersedia",
+        message: `${data.apkNote || "Untuk mengaktifkan fitur Alarm Azan Layar Kunci & Widget Layar Utama, silakan pasang APK versi terbaru (data lokasi tetap aman)."}\n\nUnduh APK sekarang?`,
+        cancelText: "Nanti",
+        confirmText: "Download APK",
+        onConfirm: () => resolve(true),
+        onCancel: () => resolve(false)
+      });
+    });
+  }
+
   async function cekUpdateAplikasi() {
     // Pastikan kode hanya berjalan di dalam APK (Capacitor), bukan di browser biasa
     if (!window.Capacitor || !window.Capacitor.isNativePlatform()) return;
 
-    const { CapacitorUpdater } = window.Capacitor.Plugins || {};
+    const { CapacitorUpdater, PrayerNative } = window.Capacitor.Plugins || {};
     if (!CapacitorUpdater) return;
 
     let data = null;
@@ -3739,8 +3754,10 @@
       return;
     }
 
-    // Jika versi di server berbeda dengan versi yang terinstal
-    if (data && data.version && data.url && data.version !== APP_VERSION) {
+    if (!data) return;
+
+    // Jalur 1: Jika versi web di server berbeda dengan APP_VERSION -> lakukan OTA (tanpa download APK ulang)
+    if (data.version && data.url && data.version !== APP_VERSION) {
       const mauUpdate = await konfirmasiUpdatePopup(data);
       if (!mauUpdate) return;
 
@@ -3779,6 +3796,19 @@
           title: "Gagal Update",
           message: "Gagal update: " + (err && err.message ? err.message : JSON.stringify(err))
         });
+      }
+      return;
+    }
+
+    // Jalur 2: Jika fitur baru butuh APK native (mis. Widget & Alarm Layar Kunci) dan APK lama belum memilikinya
+    if (data.requireNative && data.apkUrl && !PrayerNative) {
+      const mauDownloadApk = await konfirmasiUpdateApkPopup(data);
+      if (!mauDownloadApk) return;
+      tutupPopupUpdate();
+      try {
+        window.open(data.apkUrl, "_blank", "noopener,noreferrer");
+      } catch (e) {
+        window.location.href = data.apkUrl;
       }
     }
   }
