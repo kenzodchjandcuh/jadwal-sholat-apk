@@ -3,7 +3,13 @@ param(
   [string]$Version,
 
   [Parameter(Position = 1)]
-  [string]$Note = "Perbaikan dan pembaruan fitur."
+  [string]$Note = "Perbaikan dan pembaruan fitur.",
+
+  [switch]$RequireNative,
+
+  [string]$ApkUrl = "",
+
+  [string]$ApkNote = ""
 )
 
 $ErrorActionPreference = "Stop"
@@ -86,6 +92,40 @@ $newVersionObj = [ordered]@{
   checksum = $checksum
   note     = $Note
 }
+
+# Pertahankan / isi info APK native bila diperlukan untuk pengguna APK lama
+$finalRequireNative = if ($RequireNative.IsPresent) {
+  $true
+} elseif ($null -ne $existing.requireNative) {
+  [bool]$existing.requireNative
+} else {
+  $false
+}
+
+$finalApkUrl = if ($ApkUrl) {
+  $ApkUrl.Trim()
+} elseif ($existing.apkUrl) {
+  [string]$existing.apkUrl
+} elseif ($finalRequireNative) {
+  "https://github.com/kenzodchjandcuh/jadwal-sholat-apk/releases/latest"
+} else {
+  ""
+}
+
+$finalApkNote = if ($ApkNote) {
+  $ApkNote.Trim()
+} elseif ($existing.apkNote) {
+  [string]$existing.apkNote
+} else {
+  ""
+}
+
+if ($finalRequireNative) {
+  $newVersionObj.requireNative = $true
+  if ($finalApkUrl) { $newVersionObj.apkUrl = $finalApkUrl }
+  if ($finalApkNote) { $newVersionObj.apkNote = $finalApkNote }
+}
+
 $jsonText = $newVersionObj | ConvertTo-Json -Depth 4
 [System.IO.File]::WriteAllText($versionFile, $jsonText + "`n", $utf8NoBom)
 
