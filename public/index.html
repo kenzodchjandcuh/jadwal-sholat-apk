@@ -138,7 +138,7 @@
       padding:
         max(12px, env(safe-area-inset-top))
         max(12px, env(safe-area-inset-right))
-        max(24px, env(safe-area-inset-bottom))
+        calc(96px + env(safe-area-inset-bottom))
         max(12px, env(safe-area-inset-left));
       transition: background-color 0.25s ease, color 0.25s ease;
     }
@@ -1247,7 +1247,7 @@
     /* Tablet (>= 640px) */
     @media (min-width: 640px) {
       body {
-        padding: 20px;
+        padding: 20px 20px calc(104px + env(safe-area-inset-bottom));
       }
       .app {
         gap: 18px;
@@ -1726,6 +1726,179 @@
       font-size: 0.9rem;
     }
 
+    /* ========== Tab Views & Floating Liquid Glass Bottom Nav ========== */
+    .tab-view {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    @media (min-width: 640px) {
+      .tab-view {
+        gap: 18px;
+      }
+    }
+
+    .tab-view.is-tab-hidden {
+      display: none !important;
+    }
+
+    .tab-view.is-entering {
+      animation: tab-fade-in 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes tab-fade-in {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .bottom-nav-wrap {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: max(14px, env(safe-area-inset-bottom));
+      z-index: 900;
+      display: flex;
+      justify-content: center;
+      padding: 0 18px;
+      pointer-events: none;
+    }
+
+    .bottom-nav {
+      --active-idx: 0;
+      position: relative;
+      pointer-events: auto;
+      width: 100%;
+      max-width: 336px;
+      height: 64px;
+      padding: 5px;
+      border-radius: 999px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      align-items: center;
+      background:
+        linear-gradient(160deg, rgba(255, 255, 255, 0.14) 0%, rgba(12, 18, 20, 0.68) 42%, rgba(8, 12, 14, 0.82) 100%);
+      backdrop-filter: blur(22px) saturate(165%);
+      -webkit-backdrop-filter: blur(22px) saturate(165%);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow:
+        0 14px 34px -8px rgba(0, 0, 0, 0.55),
+        inset 0 1px 1px rgba(255, 255, 255, 0.32),
+        inset 0 -1px 2px rgba(255, 255, 255, 0.14),
+        inset 0 0 18px rgba(45, 212, 191, 0.05);
+      isolation: isolate;
+      overflow: hidden;
+    }
+
+    html[data-theme="light"] .bottom-nav {
+      background:
+        linear-gradient(160deg, rgba(255, 255, 255, 0.82) 0%, rgba(242, 248, 247, 0.72) 55%, rgba(229, 240, 238, 0.82) 100%);
+      border: 1px solid rgba(15, 118, 110, 0.18);
+      box-shadow:
+        0 14px 32px -10px rgba(15, 23, 42, 0.22),
+        inset 0 1px 1px rgba(255, 255, 255, 0.92),
+        inset 0 -1px 2px rgba(15, 118, 110, 0.08);
+    }
+
+    .bottom-nav-indicator {
+      position: absolute;
+      top: 5px;
+      left: 5px;
+      width: calc((100% - 10px) / 3);
+      height: calc(100% - 10px);
+      border-radius: 999px;
+      background:
+        radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.1) 58%, rgba(255, 255, 255, 0.06) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.35),
+        inset 0 -1px 4px rgba(0, 0, 0, 0.18),
+        0 4px 12px rgba(0, 0, 0, 0.22);
+      transform: translateX(calc(var(--active-idx, 0) * 100%));
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    html[data-theme="light"] .bottom-nav-indicator {
+      background:
+        radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.98), rgba(224, 244, 241, 0.92) 70%, rgba(204, 235, 231, 0.88) 100%);
+      border: 1px solid rgba(15, 118, 110, 0.22);
+      box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 1),
+        0 4px 14px -4px rgba(15, 118, 110, 0.25);
+    }
+
+    .bottom-nav-btn {
+      position: relative;
+      z-index: 1;
+      height: 100%;
+      width: 100%;
+      padding: 0;
+      border: none;
+      background: transparent;
+      border-radius: 999px;
+      color: rgba(238, 246, 245, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: color 0.22s ease, transform 0.16s ease;
+    }
+
+    .bottom-nav-btn svg {
+      width: 24px;
+      height: 24px;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .bottom-nav-btn .nav-icon-solid {
+      display: none;
+    }
+
+    .bottom-nav-btn.is-active {
+      color: #ffffff;
+    }
+
+    .bottom-nav-btn.is-active svg {
+      transform: scale(1.06);
+      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.28));
+    }
+
+    .bottom-nav-btn.is-active .nav-icon-outline {
+      display: none;
+    }
+
+    .bottom-nav-btn.is-active .nav-icon-solid {
+      display: block;
+    }
+
+    .bottom-nav-btn:active {
+      transform: scale(0.92);
+    }
+
+    .bottom-nav-btn:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 2px var(--primary-ring);
+    }
+
+    html[data-theme="light"] .bottom-nav-btn {
+      color: rgba(15, 23, 42, 0.56);
+    }
+
+    html[data-theme="light"] .bottom-nav-btn.is-active {
+      color: var(--primary);
+    }
+
+    html[data-theme="light"] .bottom-nav-btn.is-active svg {
+      filter: none;
+    }
+
+    /* Tambah ruang vertikal yang nyaman di halaman Kompas */
+    .tab-view[data-tab-view="kompas"] .kiblat-section {
+      padding: 28px 18px;
+    }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         animation-duration: 0.01ms !important;
@@ -1775,8 +1948,10 @@
     </button>
   </header>
 
-  <!-- Strip Lokasi + Filter Panel -->
-  <section class="location-strip" aria-label="Pengaturan lokasi dan periode jadwal">
+  <!-- ===== TAB 1: BERANDA (DASBOR) ===== -->
+  <div class="tab-view" data-tab-view="beranda">
+    <!-- Strip Lokasi + Filter Panel -->
+    <section class="location-strip" aria-label="Pengaturan lokasi dan periode jadwal">
     <div class="location-strip-top">
       <div class="location-info">
         <div class="location-pin" aria-hidden="true">
@@ -1939,77 +2114,83 @@
       </div>
     </div>
   </section>
+  </div>
 
-  <!-- Ringkasan Jadwal Hari Ini (Cepat dilihat di HP tanpa scroll tabel) -->
-  <section class="section-card is-hidden" id="todayCard" aria-label="Jadwal sholat hari ini">
-    <div class="section-head">
-      <div class="section-title-group">
+  <!-- ===== TAB 2: KOMPAS KIBLAT (TENGAH) ===== -->
+  <div class="tab-view is-tab-hidden" data-tab-view="kompas">
+    <!-- Fitur Arah Kiblat -->
+    <section class="section-card kiblat-section" id="kiblat-section" aria-label="Kompas arah kiblat">
+      <div class="kiblat-head">
         <h2 class="section-title">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent-gold)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="10"/>
-            <polyline points="12 6 12 12 16 14"/>
+            <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>
           </svg>
-          Jadwal Hari Ini
+          Arah Kiblat
         </h2>
-        <p class="section-subtitle" id="todaySubtitle">Memuat jadwal hari ini...</p>
+        <p id="kiblat-info" class="kiblat-info">
+          Tekan tombol di bawah untuk mengaktifkan kompas
+        </p>
       </div>
-    </div>
-    <div class="today-grid" id="todayGrid"></div>
-  </section>
 
-  <!-- Fitur Arah Kiblat -->
-  <section class="section-card kiblat-section" id="kiblat-section" aria-label="Kompas arah kiblat">
-    <div class="kiblat-head">
-      <h2 class="section-title">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent-gold)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <!-- Lingkaran Kompas -->
+      <div class="kiblat-compass" id="kiblat-compass" role="img" aria-label="Kompas penunjuk arah kiblat">
+        <div class="kiblat-top-marker" aria-hidden="true"></div>
+
+        <!-- Piringan Mata Angin -->
+        <div id="kompas-ring" aria-hidden="true">
+          <span class="kompas-dir north">U</span>
+          <span class="kompas-dir south">S</span>
+          <span class="kompas-dir east">T</span>
+          <span class="kompas-dir west">B</span>
+        </div>
+
+        <!-- Jarum Penunjuk Kiblat (Ka'bah) -->
+        <div id="jarum-kiblat" aria-hidden="true">
+          <div class="jarum-head"></div>
+          <div class="jarum-shaft"></div>
+        </div>
+
+        <!-- Titik Tengah -->
+        <div class="kiblat-pivot" aria-hidden="true"></div>
+      </div>
+
+      <div id="kiblat-derajat" class="kiblat-derajat">--°</div>
+      <div id="kiblat-aligned-pill" class="kiblat-status-pill" aria-live="polite">
+        Arah Kiblat lurus di depan Anda!
+      </div>
+
+      <button type="button" id="btn-kiblat" class="btn-kiblat" onclick="aktifkanKiblat()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="12" cy="12" r="10"/>
           <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>
         </svg>
-        Arah Kiblat
-      </h2>
-      <p id="kiblat-info" class="kiblat-info">
-        Tekan tombol di bawah untuk mengaktifkan kompas
-      </p>
-    </div>
+        <span>Aktifkan Kompas Kiblat</span>
+      </button>
+    </section>
+  </div>
 
-    <!-- Lingkaran Kompas -->
-    <div class="kiblat-compass" id="kiblat-compass" role="img" aria-label="Kompas penunjuk arah kiblat">
-      <div class="kiblat-top-marker" aria-hidden="true"></div>
-
-      <!-- Piringan Mata Angin -->
-      <div id="kompas-ring" aria-hidden="true">
-        <span class="kompas-dir north">U</span>
-        <span class="kompas-dir south">S</span>
-        <span class="kompas-dir east">T</span>
-        <span class="kompas-dir west">B</span>
+  <!-- ===== TAB 3: JADWAL SHOLAT (HARI INI + BULANAN) ===== -->
+  <div class="tab-view is-tab-hidden" data-tab-view="jadwal">
+    <!-- Ringkasan Jadwal Hari Ini (Cepat dilihat di HP tanpa scroll tabel) -->
+    <section class="section-card is-hidden" id="todayCard" aria-label="Jadwal sholat hari ini">
+      <div class="section-head">
+        <div class="section-title-group">
+          <h2 class="section-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"/>
+              <polyline points="12 6 12 12 16 14"/>
+            </svg>
+            Jadwal Hari Ini
+          </h2>
+          <p class="section-subtitle" id="todaySubtitle">Memuat jadwal hari ini...</p>
+        </div>
       </div>
+      <div class="today-grid" id="todayGrid"></div>
+    </section>
 
-      <!-- Jarum Penunjuk Kiblat (Ka'bah) -->
-      <div id="jarum-kiblat" aria-hidden="true">
-        <div class="jarum-head"></div>
-        <div class="jarum-shaft"></div>
-      </div>
-
-      <!-- Titik Tengah -->
-      <div class="kiblat-pivot" aria-hidden="true"></div>
-    </div>
-
-    <div id="kiblat-derajat" class="kiblat-derajat">--°</div>
-    <div id="kiblat-aligned-pill" class="kiblat-status-pill" aria-live="polite">
-      Arah Kiblat lurus di depan Anda!
-    </div>
-
-    <button type="button" id="btn-kiblat" class="btn-kiblat" onclick="aktifkanKiblat()">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <circle cx="12" cy="12" r="10"/>
-        <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>
-      </svg>
-      <span>Aktifkan Kompas Kiblat</span>
-    </button>
-  </section>
-
-  <!-- Jadwal Bulanan -->
-  <section class="section-card" aria-label="Jadwal sholat dan imsakiyah bulanan">
+    <!-- Jadwal Bulanan -->
+    <section class="section-card" aria-label="Jadwal sholat dan imsakiyah bulanan">
     <div class="section-head">
       <div class="section-title-group">
         <h2 class="section-title" id="monthlyTitle">Jadwal Bulanan</h2>
@@ -2071,10 +2252,56 @@
     <!-- Tampilan Kartu (Nyaman untuk semua layar HP) -->
     <div class="cards-list is-hidden" id="cardsViewWrap"></div>
   </section>
+  </div>
 
   <footer>
     &copy; 2026 <strong>kenzo_project</strong> &bull; Data didukung oleh <a href="https://equran.id" target="_blank" rel="noopener noreferrer">Equran.id</a>
   </footer>
+</div>
+
+<!-- Floating Liquid Glass Bottom Navigation (Beranda - Kompas - Jadwal) -->
+<div class="bottom-nav-wrap">
+  <nav class="bottom-nav" id="bottomNav" aria-label="Navigasi utama" style="--active-idx: 0;">
+    <div class="bottom-nav-indicator" aria-hidden="true"></div>
+
+    <!-- Kiri: Beranda / Dasbor -->
+    <button type="button" class="bottom-nav-btn is-active" data-nav-tab="beranda" data-nav-idx="0" aria-label="Beranda" aria-current="page" title="Beranda">
+      <svg class="nav-icon-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 10.5 12 3l9 7.5"/>
+        <path d="M5 9.5V19a2 2 0 0 0 2 2h3v-6h4v6h3a2 2 0 0 0 2-2V9.5"/>
+      </svg>
+      <svg class="nav-icon-solid" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M12 2.4a1.2 1.2 0 0 0-.77.28l-9 7.5a1 1 0 0 0 1.28 1.54L4 11.3V19a2.5 2.5 0 0 0 2.5 2.5h3A1 1 0 0 0 10.5 20.5v-5a1.5 1.5 0 0 1 3 0v5a1 1 0 0 0 1 1h3A2.5 2.5 0 0 0 20 19v-7.7l.49.42a1 1 0 1 0 1.28-1.54l-9-7.5A1.2 1.2 0 0 0 12 2.4Z"/>
+      </svg>
+    </button>
+
+    <!-- Tengah: Kompas Kiblat -->
+    <button type="button" class="bottom-nav-btn" data-nav-tab="kompas" data-nav-idx="1" aria-label="Kompas Kiblat" title="Kompas Kiblat">
+      <svg class="nav-icon-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="9.5"/>
+        <polygon points="16.2 7.8 14 14 7.8 16.2 10 10 16.2 7.8"/>
+      </svg>
+      <svg class="nav-icon-solid" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Zm4.6 5.4-2.1 6.3a1.5 1.5 0 0 1-.95.95l-6.15 2.05a.35.35 0 0 1-.44-.44l2.05-6.15a1.5 1.5 0 0 1 .95-.95l6.2-2.2a.35.35 0 0 1 .44.44ZM12 10.9a1.1 1.1 0 1 0 1.1 1.1A1.1 1.1 0 0 0 12 10.9Z"/>
+      </svg>
+    </button>
+
+    <!-- Kanan: Jadwal Sholat -->
+    <button type="button" class="bottom-nav-btn" data-nav-tab="jadwal" data-nav-idx="2" aria-label="Jadwal Sholat" title="Jadwal Sholat">
+      <svg class="nav-icon-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3" y="4.5" width="18" height="16.5" rx="3"/>
+        <path d="M3 9.5h18"/>
+        <path d="M8 2.5v4"/>
+        <path d="M16 2.5v4"/>
+        <path d="M8 14h3"/>
+        <path d="M13 14h3"/>
+        <path d="M8 17.5h5"/>
+      </svg>
+      <svg class="nav-icon-solid" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M18 4h-1V2.5a1 1 0 0 0-2 0V4H9V2.5a1 1 0 0 0-2 0V4H6a3.5 3.5 0 0 0-3.5 3.5V9h19V7.5A3.5 3.5 0 0 0 18 4Zm-15.5 7v7A3.5 3.5 0 0 0 6 21.5h12a3.5 3.5 0 0 0 3.5-3.5v-7ZM10.5 15h-2a1 1 0 0 1 0-2h2a1 1 0 0 1 0 2Zm5 0h-2a1 1 0 0 1 0-2h2a1 1 0 0 1 0 2Zm-3 3.5h-4a1 1 0 0 1 0-2h4a1 1 0 0 1 0 2Z"/>
+      </svg>
+    </button>
+  </nav>
 </div>
 
 <!-- File MP3 letakkan satu folder dengan index.html -->
@@ -2895,7 +3122,10 @@
       const now = new Date();
       if (Number(bulan) === now.getMonth() + 1 && Number(tahun) === now.getFullYear()) {
         mulaiCountdownHarian(jadwal, kabkota);
-        if (alarmAktif && isCapacitorLocalNotificationsAvailable()) {
+        // Sinkronkan jadwal ke native Android (Widget Layar Utama + Alarm Layar Kunci)
+        if (isPrayerNativeAvailable()) {
+          await sinkronkanJadwalNativeAndroid(jadwal, kabkota, provinsi, Number(bulan), Number(tahun));
+        } else if (alarmAktif && isCapacitorLocalNotificationsAvailable()) {
           jadwalkanNotifikasiAndroid(jadwal, kabkota, Number(bulan), Number(tahun));
         }
       } else {
@@ -2929,6 +3159,93 @@
       return window.Capacitor.Plugins.LocalNotifications;
     }
     return null;
+  }
+
+  function getPrayerNative() {
+    if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.PrayerNative) {
+      return window.Capacitor.Plugins.PrayerNative;
+    }
+    return null;
+  }
+
+  function isPrayerNativeAvailable() {
+    try {
+      const isNative = window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function'
+        ? window.Capacitor.isNativePlatform()
+        : false;
+      return Boolean(isNative && getPrayerNative());
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function buildNativeSchedulePayload(jadwalBulanan, bulan, tahun) {
+    const out = [];
+    const pad2 = (n) => String(n).padStart(2, '0');
+    const cleanTime = (v) => String(v || '').trim().slice(0, 5);
+
+    const lastDay = jadwalBulanan[jadwalBulanan.length - 1];
+    for (const item of jadwalBulanan) {
+      const tgl = Number(item.tanggal);
+      if (!tgl) continue;
+      out.push({
+        date: `${tahun}-${pad2(bulan)}-${pad2(tgl)}`,
+        imsak: cleanTime(item.imsak),
+        subuh: cleanTime(item.subuh),
+        dzuhur: cleanTime(item.dzuhur),
+        ashar: cleanTime(item.ashar),
+        maghrib: cleanTime(item.maghrib),
+        isya: cleanTime(item.isya)
+      });
+    }
+
+    // Cadangan 7 hari ke depan melewati akhir bulan agar widget & alarm tidak kosong di malam tgl 30/31
+    if (lastDay) {
+      const lastDate = new Date(tahun, bulan - 1, Number(lastDay.tanggal));
+      for (let i = 1; i <= 7; i++) {
+        const nextDate = new Date(lastDate);
+        nextDate.setDate(lastDate.getDate() + i);
+        out.push({
+          date: `${nextDate.getFullYear()}-${pad2(nextDate.getMonth() + 1)}-${pad2(nextDate.getDate())}`,
+          imsak: cleanTime(lastDay.imsak),
+          subuh: cleanTime(lastDay.subuh),
+          dzuhur: cleanTime(lastDay.dzuhur),
+          ashar: cleanTime(lastDay.ashar),
+          maghrib: cleanTime(lastDay.maghrib),
+          isya: cleanTime(lastDay.isya)
+        });
+      }
+    }
+
+    return out;
+  }
+
+  async function sinkronkanJadwalNativeAndroid(jadwalBulanan, namaKota, namaProv, bulan, tahun) {
+    const PN = getPrayerNative();
+    if (!PN || !Array.isArray(jadwalBulanan) || !jadwalBulanan.length) return;
+
+    try {
+      // Minta izin notifikasi lewat LocalNotifications agar dialog izin Android 13+ muncul rapi
+      const LN = getLocalNotifications();
+      if (alarmAktif && LN) {
+        try {
+          await LN.requestPermissions();
+          // Bersihkan jadwal plugin lama agar tidak berbunyi ganda dengan AzanAlarmReceiver native
+          await LN.cancelAll();
+        } catch (e) {}
+      }
+
+      const payload = buildNativeSchedulePayload(jadwalBulanan, bulan, tahun);
+      await PN.syncSchedule({
+        city: namaKota || '',
+        province: namaProv || '',
+        alarmEnabled: Boolean(alarmAktif),
+        isRamadhan: Boolean(isSedangRamadhan),
+        schedule: payload
+      });
+    } catch (e) {
+      console.warn('Gagal sinkron ke PrayerNative Android:', e);
+    }
   }
 
   function isCapacitorLocalNotificationsAvailable() {
@@ -3188,7 +3505,25 @@
       alarmAktif = true;
       try { localStorage.setItem(STORAGE_KEY_ALARM, 'true'); } catch (e) {}
 
-      if (isCapacitorLocalNotificationsAvailable()) {
+      if (isPrayerNativeAvailable()) {
+        const now = new Date();
+        const bln = currentBulanAktif || (now.getMonth() + 1);
+        const thn = currentTahunAktif || now.getFullYear();
+        const PN = getPrayerNative();
+        if (currentJadwal.length && bln === now.getMonth() + 1 && thn === now.getFullYear()) {
+          await sinkronkanJadwalNativeAndroid(currentJadwal, currentKotaAktif || 'lokasi Anda', provinsiSelect.value || '', bln, thn);
+        } else if (PN) {
+          try { await PN.setAlarmEnabled({ enabled: true }); } catch (e) {}
+        }
+        if (PN && typeof PN.checkAlarmPermissions === 'function') {
+          try {
+            const p = await PN.checkAlarmPermissions();
+            if (p && p.fullScreenIntentGranted === false && typeof PN.requestFullScreenIntentSettings === 'function') {
+              await PN.requestFullScreenIntentSettings();
+            }
+          } catch (e) {}
+        }
+      } else if (isCapacitorLocalNotificationsAvailable()) {
         const now = new Date();
         const bln = currentBulanAktif || (now.getMonth() + 1);
         const thn = currentTahunAktif || now.getFullYear();
@@ -3218,6 +3553,12 @@
       try { localStorage.setItem(STORAGE_KEY_ALARM, 'false'); } catch (e) {}
       // Hentikan azan jika sedang berbunyi & batalkan jadwal notifikasi Android
       hentikanSuaraAzan();
+      if (isPrayerNativeAvailable()) {
+        const PN = getPrayerNative();
+        if (PN) {
+          try { await PN.setAlarmEnabled({ enabled: false }); } catch (e) {}
+        }
+      }
       if (isCapacitorLocalNotificationsAvailable()) {
         await batalkanNotifikasiAndroid();
       }
@@ -3566,6 +3907,59 @@
     if (compassEl) compassEl.classList.toggle("is-aligned", isAligned);
     if (alignedPill) alignedPill.classList.toggle("is-visible", isAligned);
   }
+</script>
+
+<!-- Navigasi Tab Bawah (Beranda / Kompas / Jadwal) -->
+<script>
+  (function () {
+    const bottomNav = document.getElementById("bottomNav");
+    const navButtons = document.querySelectorAll(".bottom-nav-btn[data-nav-tab]");
+    const tabViews = document.querySelectorAll(".tab-view[data-tab-view]");
+
+    if (!bottomNav || !navButtons.length || !tabViews.length) return;
+
+    function aktifkanTab(namaTab, scrollAtas = true) {
+      let targetIdx = 0;
+
+      navButtons.forEach((btn) => {
+        const isTarget = btn.getAttribute("data-nav-tab") === namaTab;
+        btn.classList.toggle("is-active", isTarget);
+        if (isTarget) {
+          btn.setAttribute("aria-current", "page");
+          targetIdx = Number(btn.getAttribute("data-nav-idx") || 0);
+        } else {
+          btn.removeAttribute("aria-current");
+        }
+      });
+
+      bottomNav.style.setProperty("--active-idx", String(targetIdx));
+
+      tabViews.forEach((view) => {
+        const isTarget = view.getAttribute("data-tab-view") === namaTab;
+        view.classList.toggle("is-tab-hidden", !isTarget);
+        if (isTarget) {
+          view.classList.remove("is-entering");
+          // Force reflow agar animasi masuk terputar ulang dengan mulus
+          void view.offsetWidth;
+          view.classList.add("is-entering");
+        }
+      });
+
+      if (scrollAtas) {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    }
+
+    navButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const tab = btn.getAttribute("data-nav-tab");
+        if (tab) aktifkanTab(tab, true);
+      });
+    });
+
+    // Expose jika perlu berpindah tab dari skrip lain
+    window.aktifkanTab = aktifkanTab;
+  })();
 </script>
 
 <!-- Popup Modal Update Aplikasi -->

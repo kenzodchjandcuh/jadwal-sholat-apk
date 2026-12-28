@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_azan_screen"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:paddingStart="28dp"
+    android:paddingTop="52dp"
+    android:paddingEnd="28dp"
+    android:paddingBottom="44dp">
+
+    <!-- Jam Saat Ini -->
+    <TextClock
+        android:id="@+id/azanCurrentClock"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:alpha="0.82"
+        android:fontFamily="sans-serif-medium"
+        android:format12Hour="HH:mm"
+        android:format24Hour="HH:mm"
+        android:letterSpacing="0.06"
+        android:textColor="#CCFBF1"
+        android:textSize="17sp" />
+
+    <!-- Spacer Atas -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <!-- Badge -->
+    <TextView
+        android:id="@+id/azanBadge"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_pill_translucent"
+        android:fontFamily="sans-serif-medium"
+        android:letterSpacing="0.08"
+        android:paddingStart="16dp"
+        android:paddingTop="6dp"
+        android:paddingEnd="16dp"
+        android:paddingBottom="6dp"
+        android:text="WAKTU SHOLAT"
+        android:textColor="#FFFFFF"
+        android:textSize="12sp" />
+
+    <!-- Lingkaran Ikon dengan Efek Berdenyut -->
+    <FrameLayout
+        android:id="@+id/azanGlowRing"
+        android:layout_width="136dp"
+        android:layout_height="136dp"
+        android:layout_marginTop="28dp"
+        android:background="@drawable/bg_azan_ring">
+
+        <ImageView
+            android:layout_width="64dp"
+            android:layout_height="64dp"
+            android:layout_gravity="center"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_azan_moon" />
+    </FrameLayout>
+
+    <!-- Nama Waktu Sholat -->
+    <TextView
+        android:id="@+id/azanPrayerName"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="28dp"
+        android:fontFamily="sans-serif-medium"
+        android:gravity="center"
+        android:text="Sholat Maghrib"
+        android:textColor="#FFFFFF"
+        android:textSize="30sp"
+        android:textStyle="bold" />
+
+    <!-- Jam Target Sholat -->
+    <TextView
+        android:id="@+id/azanPrayerTime"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:fontFamily="sans-serif-light"
+        android:letterSpacing="-0.02"
+        android:text="18:00"
+        android:textColor="#5EEAD4"
+        android:textSize="54sp" />
+
+    <!-- Nama Kota -->
+    <TextView
+        android:id="@+id/azanCityName"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:alpha="0.86"
+        android:gravity="center"
+        android:text="Wilayah Indonesia"
+        android:textColor="#CCFBF1"
+        android:textSize="15sp" />
+
+    <!-- Spacer Bawah -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1.2" />
+
+    <!-- Tombol Utama: Matikan Azan -->
+    <Button
+        android:id="@+id/btnStopAzan"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:background="@drawable/bg_btn_stop_azan"
+        android:fontFamily="sans-serif-medium"
+        android:letterSpacing="0.02"
+        android:stateListAnimator="@null"
+        android:text="Matikan Azan"
+        android:textAllCaps="false"
+        android:textColor="#FFFFFF"
+        android:textSize="17sp"
+        android:textStyle="bold" />
+
+    <!-- Tombol Sekunder: Buka Aplikasi -->
+    <Button
+        android:id="@+id/btnOpenAppFromAzan"
+        android:layout_width="match_parent"
+        android:layout_height="50dp"
+        android:layout_marginTop="12dp"
+        android:background="@drawable/bg_btn_open_app"
+        android:fontFamily="sans-serif-medium"
+        android:stateListAnimator="@null"
+        android:text="Buka Aplikasi"
+        android:textAllCaps="false"
+        android:textColor="#E2F4F2"
+        android:textSize="15sp" />
+</LinearLayout>

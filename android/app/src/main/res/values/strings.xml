@@ -1,7 +1,9 @@
-<?xml version='1.0' encoding='utf-8'?>
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Jadwal Sholat</string>
     <string name="title_activity_main">Jadwal Sholat</string>
     <string name="package_name">com.kenzoproject.jadwalsholat</string>
     <string name="custom_url_scheme">com.kenzoproject.jadwalsholat</string>
+    <string name="widget_name">Jadwal Sholat Berikutnya</string>
+    <string name="widget_description">Menampilkan waktu sholat berikutnya beserta hitung mundur langsung di layar utama.</string>
 </resources>
