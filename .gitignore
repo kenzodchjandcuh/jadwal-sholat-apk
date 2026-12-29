@@ -73,3 +73,6 @@ node_modules/
 *.keystore
 *.keystore.b64
 *.keystore.txt
+
+# Editor lokal
+.vscode/
