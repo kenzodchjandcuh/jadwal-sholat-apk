@@ -45,10 +45,7 @@ public class PrayerNativePlugin extends Plugin {
         PrayerStore.setAlarmEnabled(ctx, enabled);
 
         if (!enabled) {
-            AzanAudioHelper.stop(ctx);
-            final Intent closeUi = new Intent(AzanAlarmActivity.ACTION_CLOSE_UI);
-            closeUi.setPackage(ctx.getPackageName());
-            ctx.sendBroadcast(closeUi);
+            AzanAlarmReceiver.stopAll(ctx);
         }
 
         AzanScheduler.rescheduleAll(ctx);

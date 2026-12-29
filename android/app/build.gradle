@@ -7,14 +7,42 @@ def junitVersion = rootProject.ext.junitVersion
 def androidxJunitVersion = rootProject.ext.androidxJunitVersion
 def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 
+// Baca versionName otomatis dari version.json di root proyek (tanpa perlu import JsonSlurper)
+def resolvedVersionName = "1.0"
+def versionJsonFile = rootProject.file("../version.json")
+if (versionJsonFile.exists()) {
+    try {
+        def versionText = versionJsonFile.getText("UTF-8")
+        def versionMatcher = (versionText =~ /"version"\s*:\s*"([^"]+)"/)
+        if (versionMatcher.find()) {
+            resolvedVersionName = versionMatcher.group(1).trim()
+        }
+    } catch (Exception ignored) {}
+}
+
+// versionCode naik otomatis lewat env APP_VERSION_CODE (diisi github.run_number oleh GitHub Actions)
+def resolvedVersionCode = 1
+def envVersionCode = System.getenv("APP_VERSION_CODE")
+if (envVersionCode != null && envVersionCode.isInteger()) {
+    resolvedVersionCode = Math.max(1, envVersionCode.toInteger())
+}
+
+// Keystore tetap (disediakan via env di GitHub Actions agar APK selalu bisa menimpa versi lama)
+def keystorePath = System.getenv("KEYSTORE_FILE")
+def keystorePassword = System.getenv("KEYSTORE_PASSWORD")
+def keyAliasName = System.getenv("KEY_ALIAS")
+def keyAliasPassword = System.getenv("KEY_PASSWORD")
+def keystoreFile = keystorePath ? new File(keystorePath) : null
+boolean hasFixedKeystore = keystoreFile != null && keystoreFile.exists() && keystorePassword && keyAliasName && keyAliasPassword
+
 android {
     namespace = "com.kenzoproject.jadwalsholat"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
         applicationId "com.kenzoproject.jadwalsholat"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 1
-        versionName "1.0"
+        versionCode resolvedVersionCode
+        versionName resolvedVersionName
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -22,10 +50,28 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        if (hasFixedKeystore) {
+            fixed {
+                storeFile keystoreFile
+                storePassword keystorePassword
+                keyAlias keyAliasName
+                keyPassword keyAliasPassword
+            }
+        }
+    }
     buildTypes {
+        debug {
+            if (hasFixedKeystore) {
+                signingConfig signingConfigs.fixed
+            }
+        }
         release {
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (hasFixedKeystore) {
+                signingConfig signingConfigs.fixed
+            }
         }
     }
 }

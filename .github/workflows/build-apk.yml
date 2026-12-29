@@ -29,11 +29,33 @@ jobs:
       - name: Sync Capacitor Android
         run: npx cap sync android
 
+      - name: Siapkan Keystore Tetap (jika GitHub Secrets tersedia)
+        id: keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | tr -d '\r\n ' | base64 -d > "$RUNNER_TEMP/jadwal-sholat.jks"
+            echo "KEYSTORE_FILE=$RUNNER_TEMP/jadwal-sholat.jks" >> "$GITHUB_ENV"
+            echo "Keystore tetap aktif: APK akan ditandatangani dengan kunci yang sama."
+          else
+            echo "::warning::Secret KEYSTORE_BASE64 belum diisi. Build memakai kunci debug sementara."
+          fi
+
       - name: Build Debug APK
+        env:
+          APP_VERSION_CODE: ${{ github.run_number }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
+
+      - name: Hapus Keystore Sementara
+        if: always()
+        run: rm -f "$RUNNER_TEMP/jadwal-sholat.jks"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4

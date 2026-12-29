@@ -1,7 +1,6 @@
 package com.kenzoproject.jadwalsholat;
 
 import android.app.KeyguardManager;
-import android.app.NotificationManager;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
@@ -23,7 +22,6 @@ import androidx.appcompat.app.AppCompatActivity;
 public class AzanAlarmActivity extends AppCompatActivity {
 
     public static final String ACTION_CLOSE_UI = "com.kenzoproject.jadwalsholat.ACTION_CLOSE_AZAN_UI";
-    private static final int NOTIFICATION_ID = 9201;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private boolean receiverRegistered = false;
@@ -31,7 +29,8 @@ public class AzanAlarmActivity extends AppCompatActivity {
     private final BroadcastReceiver closeReceiver = new BroadcastReceiver() {
         @Override
         public void onReceive(Context context, Intent intent) {
-            stopAndFinish();
+            handler.removeCallbacks(autoStopRunnable);
+            finish();
         }
     };
 
@@ -61,8 +60,7 @@ public class AzanAlarmActivity extends AppCompatActivity {
 
         final Button btnOpenApp = findViewById(R.id.btnOpenAppFromAzan);
         btnOpenApp.setOnClickListener((v) -> {
-            AzanAudioHelper.stop(this);
-            cancelNotification();
+            AzanAlarmReceiver.stopAll(this);
 
             final Intent launch = new Intent(this, MainActivity.class);
             launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
@@ -114,7 +112,6 @@ public class AzanAlarmActivity extends AppCompatActivity {
         final String prayerTime = safeExtra(intent, AzanScheduler.EXTRA_PRAYER_TIME, "--:--");
         final String prayerCity = safeExtra(intent, AzanScheduler.EXTRA_PRAYER_CITY, "Wilayah Indonesia");
         final String prayerBadge = safeExtra(intent, AzanScheduler.EXTRA_PRAYER_BADGE, "WAKTU SHOLAT");
-        final boolean isSubuh = intent != null && intent.getBooleanExtra(AzanScheduler.EXTRA_IS_SUBUH, false);
 
         final TextView badgeTv = findViewById(R.id.azanBadge);
         final TextView nameTv = findViewById(R.id.azanPrayerName);
@@ -125,15 +122,8 @@ public class AzanAlarmActivity extends AppCompatActivity {
         nameTv.setText(prayerName);
         timeTv.setText(prayerTime);
         cityTv.setText(prayerCity.isEmpty() ? "Wilayah Indonesia" : prayerCity);
-
-        final boolean playAudioHere = intent == null || !intent.getBooleanExtra("skip_audio", false);
-        if (playAudioHere) {
-            AzanAudioHelper.play(this, isSubuh, () -> runOnUiThread(() -> {
-                if (!isFinishing() && !isDestroyed()) {
-                    cancelNotification();
-                }
-            }));
-        }
+        // Audio azan kini diputar langsung oleh AzanAlarmService agar tetap berbunyi
+        // otomatis meski layar menyala/aplikasi ditutup dan tidak berbunyi ganda.
     }
 
     private String safeExtra(Intent intent, String key, String fallback) {
@@ -177,17 +167,9 @@ public class AzanAlarmActivity extends AppCompatActivity {
         receiverRegistered = true;
     }
 
-    private void cancelNotification() {
-        try {
-            final NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
-            if (nm != null) nm.cancel(NOTIFICATION_ID);
-        } catch (Exception ignored) {}
-    }
-
     private void stopAndFinish() {
         handler.removeCallbacks(autoStopRunnable);
-        AzanAudioHelper.stop(this);
-        cancelNotification();
+        AzanAlarmReceiver.stopAll(this);
         finish();
     }
 
@@ -200,7 +182,6 @@ public class AzanAlarmActivity extends AppCompatActivity {
             } catch (Exception ignored) {}
             receiverRegistered = false;
         }
-        AzanAudioHelper.stop(this);
         super.onDestroy();
     }
 }
