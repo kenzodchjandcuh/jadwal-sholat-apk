@@ -4,6 +4,8 @@ import android.app.AlarmManager;
 import android.app.NotificationManager;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.provider.Settings;
@@ -17,6 +19,36 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 
 @CapacitorPlugin(name = "PrayerNative")
 public class PrayerNativePlugin extends Plugin {
+
+    // Naikkan angka ini setiap kali ada perubahan kode native Android (Java/XML/Manifest)
+    // v1 = APK rilis awal PrayerNative (tanpa getAppInfo)
+    // v2 = Foreground Service azan otomatis + widget overlay Bismillah + fix nama kota terpotong + keystore tetap
+    public static final int NATIVE_VERSION = 2;
+
+    @PluginMethod
+    public void getAppInfo(PluginCall call) {
+        final Context ctx = getContext();
+        int versionCode = 1;
+        String versionName = "";
+        try {
+            final PackageManager pm = ctx.getPackageManager();
+            final PackageInfo info = pm.getPackageInfo(ctx.getPackageName(), 0);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                versionCode = (int) info.getLongVersionCode();
+            } else {
+                versionCode = info.versionCode;
+            }
+            if (info.versionName != null) {
+                versionName = info.versionName;
+            }
+        } catch (Exception ignored) {}
+
+        final JSObject ret = new JSObject();
+        ret.put("nativeVersion", NATIVE_VERSION);
+        ret.put("versionCode", versionCode);
+        ret.put("versionName", versionName);
+        call.resolve(ret);
+    }
 
     @PluginMethod
     public void syncSchedule(PluginCall call) {

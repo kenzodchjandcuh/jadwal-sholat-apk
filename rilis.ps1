@@ -9,7 +9,9 @@ param(
 
   [string]$ApkUrl = "",
 
-  [string]$ApkNote = ""
+  [string]$ApkNote = "",
+
+  [int]$MinNativeVersion = 0
 )
 
 $ErrorActionPreference = "Stop"
@@ -120,8 +122,17 @@ $finalApkNote = if ($ApkNote) {
   ""
 }
 
+$finalMinNativeVersion = if ($MinNativeVersion -gt 0) {
+  $MinNativeVersion
+} elseif ($null -ne $existing.minNativeVersion -and [int]$existing.minNativeVersion -gt 0) {
+  [int]$existing.minNativeVersion
+} else {
+  1
+}
+
 if ($finalRequireNative) {
   $newVersionObj.requireNative = $true
+  $newVersionObj.minNativeVersion = $finalMinNativeVersion
   if ($finalApkUrl) { $newVersionObj.apkUrl = $finalApkUrl }
   if ($finalApkNote) { $newVersionObj.apkNote = $finalApkNote }
 }

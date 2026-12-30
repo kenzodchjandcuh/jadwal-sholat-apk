@@ -1,8 +1,10 @@
 {
-    "version":  "1.0.8",
+    "version":  "1.0.9",
     "url":  "https://github.com/kenzodchjandcuh/jadwal-sholat-apk/releases/latest/download/update.zip",
-    "checksum":  "be089bff20fa373feb0408def796c71d9d586f9a02645dcd760b8d8802fc62ec",
-    "note":  "Navigasi glass bawah, pemisahan tab, widget \u0026 alarm layar kunci",
+    "checksum":  "cdfbf075a9455ed079633066bb20190948c922ebb8afa6d6e0db9ad9974a20f7",
+    "note":  "Deteksi otomatis pembaruan APK native v1.0.9",
     "requireNative":  true,
-    "apkUrl":  "https://github.com/kenzodchjandcuh/jadwal-sholat-apk/releases/latest/download/app-debug.apk"
+    "minNativeVersion":  2,
+    "apkUrl":  "https://github.com/kenzodchjandcuh/jadwal-sholat-apk/releases/latest/download/app-debug.apk",
+    "apkNote":  "Pembaruan APK tersedia: efek overlay kaligrafi Bismillah di widget, perbaikan nama kota terpotong, dan suara azan otomatis tanpa perlu diklik."
 }
