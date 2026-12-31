@@ -68,11 +68,19 @@ public class AzanAlarmService extends Service {
                 startForeground(NOTIFICATION_ID, notification);
             }
         } catch (Exception e) {
-            // Jika sistem menolak startForeground, tetap tampilkan notifikasi bersuara cadangan
-            try {
-                final NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
-                if (nm != null) nm.notify(NOTIFICATION_ID, notification);
-            } catch (Exception ignored) {}
+            // Jika sistem menolak startForeground, kirim notifikasi lewat channel bersuara
+            // (bukan CHANNEL_ALARM_SERVICE yang sunyi).
+            AzanAlarmReceiver.showFallbackSoundNotification(
+                this,
+                prayerName,
+                prayerTime,
+                prayerCity,
+                prayerBadge,
+                isSubuh
+            );
+            releaseWakeLock();
+            stopSelf();
+            return START_NOT_STICKY;
         }
 
         acquireWakeLock();

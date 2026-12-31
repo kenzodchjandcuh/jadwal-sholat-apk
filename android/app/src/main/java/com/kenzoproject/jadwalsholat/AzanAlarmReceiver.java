@@ -95,7 +95,7 @@ public class AzanAlarmReceiver extends BroadcastReceiver {
         }
     }
 
-    private void showFallbackSoundNotification(
+    public static void showFallbackSoundNotification(
         Context context,
         String prayerName,
         String prayerTime,

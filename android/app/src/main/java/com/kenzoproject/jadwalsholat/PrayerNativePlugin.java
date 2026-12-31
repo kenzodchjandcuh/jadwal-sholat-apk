@@ -23,7 +23,8 @@ public class PrayerNativePlugin extends Plugin {
     // Naikkan angka ini setiap kali ada perubahan kode native Android (Java/XML/Manifest)
     // v1 = APK rilis awal PrayerNative (tanpa getAppInfo)
     // v2 = Foreground Service azan otomatis + widget overlay Bismillah + fix nama kota terpotong + keystore tetap
-    public static final int NATIVE_VERSION = 2;
+    // v3 = File azan Subuh & Maghrib MP3 asli (ID3) + fallback nada alarm & cegah notifikasi hilang saat error audio
+    public static final int NATIVE_VERSION = 3;
 
     @PluginMethod
     public void getAppInfo(PluginCall call) {
