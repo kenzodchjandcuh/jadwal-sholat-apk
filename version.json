@@ -1,8 +1,8 @@
 {
-    "version":  "1.0.11",
+    "version":  "1.0.12",
     "url":  "https://github.com/kenzodchjandcuh/jadwal-sholat-apk/releases/latest/download/update.zip",
-    "checksum":  "c69cc4185e347eed2808b4c96fafd782ee7d155f9c23ee02af0d8ed324f04e01",
-    "note":  "Update ikon aplikasi baru dan optimasi ukuran aset",
+    "checksum":  "1447578f62b3d6742a6594608adb43756eb1de69720920e3eb181af68e1ad649",
+    "note":  "Tambah fitur baca Al-Qur\u0027an 114 surat, terjemahan Indonesia, bookmark \u0026 audio murottal",
     "requireNative":  true,
     "minNativeVersion":  4,
     "apkUrl":  "https://github.com/kenzodchjandcuh/jadwal-sholat-apk/releases/latest/download/app-debug.apk",

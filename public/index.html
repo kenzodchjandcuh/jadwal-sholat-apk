@@ -7,6 +7,9 @@
   <meta name="description" content="Jadwal Sholat, Imsakiyah Ramadhan, dan hitung mundur waktu sholat otomatis berdasarkan lokasi seluruh Indonesia.">
   <link rel="icon" type="image/png" href="assets/icon.png">
 <link rel="apple-touch-icon" href="assets/icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet">
   <title>Jadwal Sholat & Imsakiyah Ramadhan</title>
   <script>
     
@@ -1769,12 +1772,12 @@
       position: relative;
       pointer-events: auto;
       width: 100%;
-      max-width: 336px;
+      max-width: 368px;
       height: 64px;
       padding: 5px;
       border-radius: 999px;
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       align-items: center;
       background:
         linear-gradient(160deg, rgba(255, 255, 255, 0.14) 0%, rgba(12, 18, 20, 0.68) 42%, rgba(8, 12, 14, 0.82) 100%);
@@ -1804,7 +1807,7 @@
       position: absolute;
       top: 5px;
       left: 5px;
-      width: calc((100% - 10px) / 3);
+      width: calc((100% - 10px) / 4);
       height: calc(100% - 10px);
       border-radius: 999px;
       background:
@@ -1897,6 +1900,543 @@
     /* Tambah ruang vertikal yang nyaman di halaman Kompas */
     .tab-view[data-tab-view="kompas"] .kiblat-section {
       padding: 28px 18px;
+    }
+
+    /* ========== Fitur Baca Al-Qur'an ========== */
+    .quran-arabic {
+      font-family: "Amiri", "Traditional Arabic", "Scheherazade New", "Noto Naskh Arabic", serif;
+      direction: rtl;
+      text-align: right;
+      font-weight: 400;
+      line-height: 2.15;
+      color: var(--text);
+      word-spacing: 2px;
+    }
+
+    .quran-bookmark-card {
+      background: linear-gradient(135deg, var(--hero-1), var(--hero-2));
+      color: #fff;
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      border: none;
+      width: 100%;
+      text-align: left;
+      transition: transform 0.16s ease, filter 0.2s ease;
+    }
+
+    .quran-bookmark-card:hover {
+      filter: brightness(1.05);
+    }
+
+    .quran-bookmark-card:active {
+      transform: scale(0.985);
+    }
+
+    .quran-bookmark-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .quran-bookmark-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      opacity: 0.85;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .quran-bookmark-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .quran-bookmark-sub {
+      font-size: 0.8rem;
+      opacity: 0.88;
+    }
+
+    .quran-bookmark-cta {
+      flex-shrink: 0;
+      padding: 8px 13px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .quran-search-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .quran-search-wrap svg {
+      position: absolute;
+      left: 13px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .quran-search-input {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 38px 10px 40px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--surface-soft);
+      font-size: 16px;
+      color: var(--text);
+    }
+
+    .quran-search-clear {
+      position: absolute;
+      right: 8px;
+      width: 28px;
+      height: 28px;
+      border: none;
+      border-radius: 50%;
+      background: var(--border);
+      color: var(--text-secondary);
+      display: none;
+      place-items: center;
+      cursor: pointer;
+      font-size: 16px;
+      line-height: 1;
+      padding: 0;
+    }
+
+    .quran-search-clear.is-visible {
+      display: grid;
+    }
+
+    .quran-surah-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    @media (min-width: 640px) {
+      .quran-surah-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (min-width: 900px) {
+      .quran-surah-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    .surah-card {
+      width: 100%;
+      text-align: left;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      transition: transform 0.16s ease, border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .surah-card:hover {
+      border-color: var(--primary-border);
+      background: var(--primary-light);
+      transform: translateY(-1px);
+    }
+
+    .surah-card:active {
+      transform: scale(0.985);
+    }
+
+    .surah-num {
+      width: 38px;
+      height: 38px;
+      flex-shrink: 0;
+      border-radius: 11px;
+      background: var(--primary-light);
+      border: 1px solid var(--primary-border);
+      color: var(--primary);
+      display: grid;
+      place-items: center;
+      font-size: 0.86rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .surah-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .surah-latin {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .surah-meta {
+      margin-top: 2px;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .surah-arab {
+      flex-shrink: 0;
+      font-family: "Amiri", "Traditional Arabic", "Noto Naskh Arabic", serif;
+      font-size: 1.32rem;
+      font-weight: 700;
+      color: var(--primary);
+      direction: rtl;
+      line-height: 1.4;
+    }
+
+    /* Reader View */
+    .quran-reader-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .quran-reader-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .quran-chip-btn {
+      min-height: 34px;
+      padding: 0 11px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text-secondary);
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+    }
+
+    .quran-chip-btn.is-active {
+      background: var(--primary-light);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .quran-surah-hero {
+      background: linear-gradient(135deg, var(--hero-1), var(--hero-2));
+      color: #fff;
+      border-radius: var(--radius-lg);
+      padding: 20px 18px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .quran-surah-hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 85% -10%, rgba(255, 255, 255, 0.16), transparent 45%);
+      pointer-events: none;
+    }
+
+    .quran-hero-arab {
+      position: relative;
+      font-family: "Amiri", "Traditional Arabic", "Noto Naskh Arabic", serif;
+      font-size: 2rem;
+      font-weight: 700;
+      line-height: 1.5;
+      direction: rtl;
+    }
+
+    .quran-hero-latin {
+      position: relative;
+      margin: 0;
+      font-size: 1.2rem;
+      font-weight: 800;
+    }
+
+    .quran-hero-meta {
+      position: relative;
+      font-size: 0.8rem;
+      opacity: 0.9;
+    }
+
+    .quran-audio-bar {
+      position: relative;
+      margin-top: 10px;
+      width: 100%;
+      max-width: 460px;
+      background: rgba(255, 255, 255, 0.13);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 14px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      backdrop-filter: blur(6px);
+    }
+
+    .quran-audio-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .quran-qari-select {
+      flex: 1;
+      min-width: 0;
+      min-height: 36px;
+      padding: 4px 10px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(0, 0, 0, 0.24);
+      color: #fff;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .quran-qari-select option {
+      color: #0f172a;
+      background: #fff;
+    }
+
+    .quran-play-full-btn {
+      min-height: 36px;
+      padding: 0 13px;
+      border-radius: 9px;
+      border: none;
+      background: #fde68a;
+      color: #0a2a2b;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+
+    .quran-play-full-btn.is-playing {
+      background: #fca5a5;
+      color: #450a0a;
+    }
+
+    .quran-audio-player {
+      width: 100%;
+      height: 34px;
+      display: none;
+    }
+
+    .quran-audio-player.is-visible {
+      display: block;
+    }
+
+    .quran-bismillah {
+      text-align: center;
+      font-family: "Amiri", "Traditional Arabic", "Noto Naskh Arabic", serif;
+      font-size: 1.75rem;
+      line-height: 2;
+      color: var(--primary);
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      border-radius: var(--radius-md);
+      background: var(--primary-light);
+      border: 1px solid var(--primary-border);
+      direction: rtl;
+    }
+
+    .quran-ayat-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .ayat-card {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      scroll-margin-top: 20px;
+      transition: border-color 0.25s, background-color 0.25s, box-shadow 0.25s;
+    }
+
+    .ayat-card.is-playing {
+      background: var(--primary-light);
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px var(--primary-ring);
+    }
+
+    .ayat-card.is-bookmarked {
+      border-color: var(--accent-gold);
+    }
+
+    .ayat-card.is-flash {
+      box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.38);
+      border-color: var(--accent-gold);
+    }
+
+    .ayat-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 8px;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .ayat-num {
+      min-width: 32px;
+      height: 30px;
+      padding: 0 10px;
+      border-radius: var(--radius-pill);
+      background: var(--primary-light);
+      border: 1px solid var(--primary-border);
+      color: var(--primary);
+      font-size: 0.78rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ayat-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .ayat-action-btn {
+      min-height: 32px;
+      padding: 0 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: border-color 0.2s, color 0.2s, background-color 0.2s;
+    }
+
+    .ayat-action-btn:hover {
+      border-color: var(--primary-border);
+      color: var(--primary);
+    }
+
+    .ayat-action-btn.is-playing {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    html[data-theme="dark"] .ayat-action-btn.is-playing {
+      color: #062522;
+    }
+
+    .ayat-action-btn.is-bookmarked {
+      background: var(--accent-gold-soft);
+      border-color: var(--accent-gold);
+      color: var(--accent-gold-text);
+    }
+
+    .ayat-arab {
+      font-size: var(--quran-font-size, 28px);
+      line-height: 2.2;
+      padding: 4px 2px;
+    }
+
+    .ayat-latin {
+      font-size: 0.86rem;
+      font-style: italic;
+      color: var(--primary);
+      line-height: 1.55;
+    }
+
+    .ayat-translation {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    .quran-hide-latin .ayat-latin {
+      display: none;
+    }
+
+    .quran-hide-id .ayat-translation {
+      display: none;
+    }
+
+    .quran-nav-footer {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .quran-nav-footer .btn {
+      width: 100%;
+      font-size: 0.84rem;
+      padding: 0 12px;
+      min-height: 44px;
+    }
+
+    .quran-error-box {
+      text-align: center;
+      padding: 26px 16px;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -2254,12 +2794,113 @@
   </section>
   </div>
 
+  <!-- ===== TAB 4: BACA AL-QUR'AN ===== -->
+  <div class="tab-view is-tab-hidden" data-tab-view="quran" id="quranTabView">
+    <!-- Daftar 114 Surat -->
+    <div id="quranListView" class="tab-view">
+      <button type="button" class="quran-bookmark-card is-hidden" id="quranBookmarkCard">
+        <div class="quran-bookmark-meta">
+          <span class="quran-bookmark-label">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M6 2a2 2 0 0 0-2 2v18l8-4 8 4V4a2 2 0 0 0-2-2H6Z"/>
+            </svg>
+            Terakhir Dibaca
+          </span>
+          <span class="quran-bookmark-title" id="quranBookmarkTitle">-</span>
+          <span class="quran-bookmark-sub" id="quranBookmarkSub">Lanjutkan membaca</span>
+        </div>
+        <span class="quran-bookmark-cta">Lanjut</span>
+      </button>
+
+      <section class="section-card" aria-label="Daftar surat Al-Qur'an">
+        <div class="section-head">
+          <div class="section-title-group">
+            <h2 class="section-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+                <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+              </svg>
+              Al-Qur'an
+            </h2>
+            <p class="section-subtitle">114 Surat &bull; Terjemahan Indonesia &amp; Audio Murottal</p>
+          </div>
+        </div>
+
+        <div class="quran-search-wrap">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+          </svg>
+          <input type="text" id="quranSearchInput" class="quran-search-input" placeholder="Cari surat (mis. Yasin, Al-Kahfi, 36)..." autocomplete="off">
+          <button type="button" id="quranSearchClear" class="quran-search-clear" aria-label="Hapus pencarian">&times;</button>
+        </div>
+
+        <div id="quranSurahGrid" class="quran-surah-grid"></div>
+      </section>
+    </div>
+
+    <!-- Tampilan Baca Surat / Ayat -->
+    <div id="quranReaderView" class="is-hidden">
+      <section class="section-card" aria-label="Tampilan baca ayat Al-Qur'an">
+        <div class="quran-reader-toolbar">
+          <button type="button" class="btn btn-outline btn-sm" id="btnQuranBack">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m15 18-6-6 6-6"/>
+            </svg>
+            <span>Daftar Surat</span>
+          </button>
+
+          <div class="quran-reader-controls">
+            <button type="button" class="quran-chip-btn" id="btnQuranFontMinus" aria-label="Perkecil huruf Arab" title="Perkecil huruf">A&minus;</button>
+            <button type="button" class="quran-chip-btn" id="btnQuranFontPlus" aria-label="Perbesar huruf Arab" title="Perbesar huruf">A+</button>
+            <button type="button" class="quran-chip-btn is-active" id="btnQuranToggleLatin" aria-pressed="true">Latin</button>
+            <button type="button" class="quran-chip-btn is-active" id="btnQuranToggleId" aria-pressed="true">Arti</button>
+          </div>
+        </div>
+
+        <div class="quran-surah-hero">
+          <div class="quran-hero-arab" id="quranHeroArab">-</div>
+          <h2 class="quran-hero-latin" id="quranHeroLatin">Memuat surat...</h2>
+          <div class="quran-hero-meta" id="quranHeroMeta">-</div>
+
+          <div class="quran-audio-bar">
+            <div class="quran-audio-row">
+              <select id="quranQariSelect" class="quran-qari-select" aria-label="Pilih Qari murottal">
+                <option value="05">Misyari Rasyid Al-Afasy</option>
+                <option value="01">Abdullah Al-Juhany</option>
+                <option value="02">Abdul Muhsin Al-Qasim</option>
+                <option value="03">Abdurrahman As-Sudais</option>
+                <option value="04">Ibrahim Al-Dossari</option>
+                <option value="06">Yasser Al-Dosari</option>
+              </select>
+              <button type="button" class="quran-play-full-btn" id="btnQuranPlayFull">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <polygon points="6 4 20 12 6 20 6 4"/>
+                </svg>
+                <span>Putar Surat</span>
+              </button>
+            </div>
+            <audio id="quranAudioPlayer" class="quran-audio-player" controls preload="none"></audio>
+          </div>
+        </div>
+
+        <div class="quran-bismillah is-hidden" id="quranBismillah">بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ</div>
+
+        <div id="quranAyatList" class="quran-ayat-list"></div>
+
+        <div class="quran-nav-footer">
+          <button type="button" class="btn btn-outline" id="btnQuranPrevSurah">&larr; Sebelumnya</button>
+          <button type="button" class="btn btn-primary" id="btnQuranNextSurah">Berikutnya &rarr;</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
   <footer>
     &copy; 2026 <strong>kenzo_project</strong> &bull; Data didukung oleh <a href="https://equran.id" target="_blank" rel="noopener noreferrer">Equran.id</a>
   </footer>
 </div>
 
-<!-- Floating Liquid Glass Bottom Navigation (Beranda - Kompas - Jadwal) -->
+<!-- Floating Liquid Glass Bottom Navigation (Beranda - Kompas - Jadwal - Al-Qur'an) -->
 <div class="bottom-nav-wrap">
   <nav class="bottom-nav" id="bottomNav" aria-label="Navigasi utama" style="--active-idx: 0;">
     <div class="bottom-nav-indicator" aria-hidden="true"></div>
@@ -2286,7 +2927,7 @@
       </svg>
     </button>
 
-    <!-- Kanan: Jadwal Sholat -->
+    <!-- Jadwal Sholat -->
     <button type="button" class="bottom-nav-btn" data-nav-tab="jadwal" data-nav-idx="2" aria-label="Jadwal Sholat" title="Jadwal Sholat">
       <svg class="nav-icon-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <rect x="3" y="4.5" width="18" height="16.5" rx="3"/>
@@ -2299,6 +2940,17 @@
       </svg>
       <svg class="nav-icon-solid" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
         <path d="M18 4h-1V2.5a1 1 0 0 0-2 0V4H9V2.5a1 1 0 0 0-2 0V4H6a3.5 3.5 0 0 0-3.5 3.5V9h19V7.5A3.5 3.5 0 0 0 18 4Zm-15.5 7v7A3.5 3.5 0 0 0 6 21.5h12a3.5 3.5 0 0 0 3.5-3.5v-7ZM10.5 15h-2a1 1 0 0 1 0-2h2a1 1 0 0 1 0 2Zm5 0h-2a1 1 0 0 1 0-2h2a1 1 0 0 1 0 2Zm-3 3.5h-4a1 1 0 0 1 0-2h4a1 1 0 0 1 0 2Z"/>
+      </svg>
+    </button>
+
+    <!-- Kanan: Baca Al-Qur'an -->
+    <button type="button" class="bottom-nav-btn" data-nav-tab="quran" data-nav-idx="3" aria-label="Al-Qur'an" title="Baca Al-Qur'an">
+      <svg class="nav-icon-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M2 4h6a4 4 0 0 1 4 4v12a3 3 0 0 0-3-3H2z"/>
+        <path d="M22 4h-6a4 4 0 0 0-4 4v12a3 3 0 0 1 3-3h7z"/>
+      </svg>
+      <svg class="nav-icon-solid" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M2 3a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h7a2 2 0 0 1 2 2 1 1 0 0 0 2 0 2 2 0 0 1 2-2h7a1 1 0 0 0 1-1V4a1 1 0 0 0-1-1h-6a4.97 4.97 0 0 0-4 2 4.97 4.97 0 0 0-4-2H2Z"/>
       </svg>
     </button>
   </nav>
@@ -3619,7 +4271,7 @@
 
 <!-- Cek Update Aplikasi (Capgo Capacitor Updater) -->
 <script>
-  const APP_VERSION = "1.0.11"; // Naikkan angka ini setiap kali Anda mau rilis update
+  const APP_VERSION = "1.0.12"; // Naikkan angka ini setiap kali Anda mau rilis update
   const UPDATE_JSON_URL = "https://raw.githubusercontent.com/kenzodchjandcuh/jadwal-sholat-apk/main/version.json";
 
   function tampilkanPopupUpdate(opts = {}) {
@@ -4002,6 +4654,10 @@
       if (scrollAtas) {
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
+
+      if (namaTab === "quran" && typeof window.initQuranTab === "function") {
+        window.initQuranTab();
+      }
     }
 
     navButtons.forEach((btn) => {
@@ -4013,6 +4669,532 @@
 
     // Expose jika perlu berpindah tab dari skrip lain
     window.aktifkanTab = aktifkanTab;
+  })();
+</script>
+
+<!-- Fitur Baca Al-Qur'an (Equran.id API v2) -->
+<script>
+  (function () {
+    const API_SURAT = "https://equran.id/api/v2/surat";
+    const KEY_SURAT_CACHE = "kenzo_quran_list_cache_v1";
+    const KEY_BOOKMARK = "kenzo_quran_bookmark_v1";
+    const KEY_PREFS = "kenzo_quran_prefs_v1";
+
+    const quranListView = document.getElementById("quranListView");
+    const quranReaderView = document.getElementById("quranReaderView");
+    const quranBookmarkCard = document.getElementById("quranBookmarkCard");
+    const quranBookmarkTitle = document.getElementById("quranBookmarkTitle");
+    const quranBookmarkSub = document.getElementById("quranBookmarkSub");
+    const quranSearchInput = document.getElementById("quranSearchInput");
+    const quranSearchClear = document.getElementById("quranSearchClear");
+    const quranSurahGrid = document.getElementById("quranSurahGrid");
+
+    const btnQuranBack = document.getElementById("btnQuranBack");
+    const btnQuranFontMinus = document.getElementById("btnQuranFontMinus");
+    const btnQuranFontPlus = document.getElementById("btnQuranFontPlus");
+    const btnQuranToggleLatin = document.getElementById("btnQuranToggleLatin");
+    const btnQuranToggleId = document.getElementById("btnQuranToggleId");
+
+    const quranHeroArab = document.getElementById("quranHeroArab");
+    const quranHeroLatin = document.getElementById("quranHeroLatin");
+    const quranHeroMeta = document.getElementById("quranHeroMeta");
+    const quranQariSelect = document.getElementById("quranQariSelect");
+    const btnQuranPlayFull = document.getElementById("btnQuranPlayFull");
+    const quranAudioPlayer = document.getElementById("quranAudioPlayer");
+    const quranBismillah = document.getElementById("quranBismillah");
+    const quranAyatList = document.getElementById("quranAyatList");
+    const btnQuranPrevSurah = document.getElementById("btnQuranPrevSurah");
+    const btnQuranNextSurah = document.getElementById("btnQuranNextSurah");
+
+    if (!quranListView || !quranReaderView || !quranSurahGrid) return;
+
+    const QARI_NAMES = {
+      "01": "Abdullah Al-Juhany",
+      "02": "Abdul Muhsin Al-Qasim",
+      "03": "Abdurrahman As-Sudais",
+      "04": "Ibrahim Al-Dossari",
+      "05": "Misyari Rasyid Al-Afasy",
+      "06": "Yasser Al-Dosari"
+    };
+
+    let daftarSurat = [];
+    let suratLoaded = false;
+    let currentSurahData = null;
+    let currentPlayingMode = null; // null | 'full' | 'ayah'
+    let currentPlayingAyah = null;
+    let prefs = loadPrefs();
+    let bookmark = loadBookmark();
+
+    function safeEscape(val) {
+      return String(val ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function loadPrefs() {
+      const defaults = { fontSize: 28, showLatin: true, showId: true, qari: "05" };
+      try {
+        const raw = localStorage.getItem(KEY_PREFS);
+        return raw ? Object.assign({}, defaults, JSON.parse(raw)) : defaults;
+      } catch (e) {
+        return defaults;
+      }
+    }
+
+    function savePrefs() {
+      try { localStorage.setItem(KEY_PREFS, JSON.stringify(prefs)); } catch (e) {}
+    }
+
+    function loadBookmark() {
+      try {
+        const raw = localStorage.getItem(KEY_BOOKMARK);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function saveBookmark(obj) {
+      bookmark = obj;
+      try { localStorage.setItem(KEY_BOOKMARK, JSON.stringify(obj)); } catch (e) {}
+      renderBookmarkCard();
+      syncAyatBookmarkUI();
+    }
+
+    function applyPrefs() {
+      quranAyatList.style.setProperty("--quran-font-size", `${prefs.fontSize}px`);
+      quranAyatList.classList.toggle("quran-hide-latin", !prefs.showLatin);
+      quranAyatList.classList.toggle("quran-hide-id", !prefs.showId);
+
+      btnQuranToggleLatin.classList.toggle("is-active", prefs.showLatin);
+      btnQuranToggleLatin.setAttribute("aria-pressed", String(prefs.showLatin));
+
+      btnQuranToggleId.classList.toggle("is-active", prefs.showId);
+      btnQuranToggleId.setAttribute("aria-pressed", String(prefs.showId));
+
+      if (quranQariSelect.querySelector(`option[value="${prefs.qari}"]`)) {
+        quranQariSelect.value = prefs.qari;
+      }
+    }
+
+    function renderBookmarkCard() {
+      if (!bookmark || !bookmark.nomor || !bookmark.namaLatin) {
+        quranBookmarkCard.classList.add("is-hidden");
+        return;
+      }
+      quranBookmarkTitle.textContent = `${bookmark.namaLatin}`;
+      quranBookmarkSub.textContent = `Ayat ${bookmark.ayat || 1} • Ketuk untuk lanjut membaca`;
+      quranBookmarkCard.classList.remove("is-hidden");
+    }
+
+    function renderSurahGrid(list) {
+      if (!list.length) {
+        quranSurahGrid.innerHTML = '<div class="empty-state" style="grid-column:1/-1">Surat tidak ditemukan.</div>';
+        return;
+      }
+
+      quranSurahGrid.innerHTML = list.map((s) => `
+        <button type="button" class="surah-card" data-surah-no="${s.nomor}">
+          <span class="surah-num">${s.nomor}</span>
+          <div class="surah-info">
+            <div class="surah-latin">${safeEscape(s.namaLatin)}</div>
+            <div class="surah-meta">${safeEscape(s.arti)} &bull; ${safeEscape(s.tempatTurun)} &bull; ${s.jumlahAyat} ayat</div>
+          </div>
+          <span class="surah-arab">${safeEscape(s.nama)}</span>
+        </button>
+      `).join("");
+
+      quranSurahGrid.querySelectorAll(".surah-card").forEach((card) => {
+        card.addEventListener("click", () => {
+          const no = Number(card.getAttribute("data-surah-no"));
+          if (no) bukaSurat(no, null);
+        });
+      });
+    }
+
+    async function muatDaftarSurat(force = false) {
+      if (suratLoaded && !force) return;
+
+      // Tampilkan cache dulu agar terasa instan
+      if (!force) {
+        try {
+          const cached = localStorage.getItem(KEY_SURAT_CACHE);
+          if (cached) {
+            const parsed = JSON.parse(cached);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+              daftarSurat = parsed;
+              suratLoaded = true;
+              renderSurahGrid(daftarSurat);
+            }
+          }
+        } catch (e) {}
+      }
+
+      if (!daftarSurat.length) {
+        quranSurahGrid.innerHTML = Array.from({ length: 6 }).map(() => `
+          <div class="surah-card" style="pointer-events:none">
+            <span class="surah-num"><span class="skeleton" style="width:18px"></span></span>
+            <div class="surah-info">
+              <div class="surah-latin"><span class="skeleton" style="width:65%"></span></div>
+              <div class="surah-meta"><span class="skeleton" style="width:85%;height:11px;margin-top:4px"></span></div>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      try {
+        const res = await fetch(API_SURAT);
+        const json = await res.json();
+        if (json.code !== 200 || !Array.isArray(json.data)) throw new Error("Gagal memuat daftar surat");
+        daftarSurat = json.data;
+        suratLoaded = true;
+        try { localStorage.setItem(KEY_SURAT_CACHE, JSON.stringify(daftarSurat)); } catch (e) {}
+        filterSurat();
+      } catch (err) {
+        if (!daftarSurat.length) {
+          quranSurahGrid.innerHTML = `
+            <div class="quran-error-box" style="grid-column:1/-1">
+              <span>Gagal memuat daftar surat. Periksa koneksi internet Anda.</span>
+              <button type="button" class="btn btn-soft btn-sm" id="btnQuranRetryList">Coba Lagi</button>
+            </div>
+          `;
+          const retry = document.getElementById("btnQuranRetryList");
+          if (retry) retry.addEventListener("click", () => muatDaftarSurat(true));
+        }
+      }
+    }
+
+    function filterSurat() {
+      const q = quranSearchInput.value.trim().toLowerCase();
+      quranSearchClear.classList.toggle("is-visible", q.length > 0);
+      if (!q) {
+        renderSurahGrid(daftarSurat);
+        return;
+      }
+      const norm = (str) => String(str || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+      const qNorm = norm(q);
+      const filtered = daftarSurat.filter((s) =>
+        String(s.nomor) === q ||
+        String(s.namaLatin || "").toLowerCase().includes(q) ||
+        norm(s.namaLatin).includes(qNorm) ||
+        String(s.arti || "").toLowerCase().includes(q) ||
+        String(s.nama || "").includes(q)
+      );
+      renderSurahGrid(filtered);
+    }
+
+    function stopQuranAudio() {
+      quranAudioPlayer.pause();
+      quranAudioPlayer.currentTime = 0;
+      quranAudioPlayer.classList.remove("is-visible");
+      currentPlayingMode = null;
+      currentPlayingAyah = null;
+      updateAudioButtonsUI();
+    }
+
+    function updateAudioButtonsUI() {
+      const isFull = currentPlayingMode === "full" && !quranAudioPlayer.paused;
+      btnQuranPlayFull.classList.toggle("is-playing", isFull);
+      btnQuranPlayFull.innerHTML = isFull
+        ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg><span>Hentikan</span>'
+        : '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg><span>Putar Surat</span>';
+
+      quranAyatList.querySelectorAll(".ayat-card").forEach((card) => {
+        const no = Number(card.getAttribute("data-ayah-no"));
+        const playingThis = currentPlayingMode === "ayah" && currentPlayingAyah === no && !quranAudioPlayer.paused;
+        card.classList.toggle("is-playing", playingThis);
+        const btn = card.querySelector(".js-play-ayah");
+        if (btn) {
+          btn.classList.toggle("is-playing", playingThis);
+          btn.innerHTML = playingThis
+            ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg><span>Stop</span>'
+            : '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg><span>Audio</span>';
+        }
+      });
+    }
+
+    function syncAyatBookmarkUI() {
+      if (!currentSurahData) return;
+      quranAyatList.querySelectorAll(".ayat-card").forEach((card) => {
+        const no = Number(card.getAttribute("data-ayah-no"));
+        const isMarked = Boolean(bookmark && bookmark.nomor === currentSurahData.nomor && bookmark.ayat === no);
+        card.classList.toggle("is-bookmarked", isMarked);
+        const btn = card.querySelector(".js-bookmark-ayah");
+        if (btn) {
+          btn.classList.toggle("is-bookmarked", isMarked);
+          btn.setAttribute("aria-pressed", String(isMarked));
+          btn.innerHTML = isMarked
+            ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 2a2 2 0 0 0-2 2v18l8-4 8 4V4a2 2 0 0 0-2-2H6Z"/></svg><span>Tersimpan</span>'
+            : '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg><span>Tandai</span>';
+        }
+      });
+    }
+
+    function populateQariOptions(audioMap) {
+      if (!audioMap || typeof audioMap !== "object") return;
+      const keys = Object.keys(audioMap).sort();
+      if (!keys.length) return;
+      quranQariSelect.innerHTML = keys.map((k) =>
+        `<option value="${safeEscape(k)}">${safeEscape(QARI_NAMES[k] || "Qari " + k)}</option>`
+      ).join("");
+      if (keys.includes(prefs.qari)) {
+        quranQariSelect.value = prefs.qari;
+      } else {
+        quranQariSelect.value = keys[0];
+        prefs.qari = keys[0];
+      }
+    }
+
+    function playFullSurah() {
+      if (!currentSurahData || !currentSurahData.audioFull) return;
+      if (currentPlayingMode === "full" && !quranAudioPlayer.paused) {
+        stopQuranAudio();
+        return;
+      }
+      const qari = quranQariSelect.value || prefs.qari || "05";
+      const url = currentSurahData.audioFull[qari] || Object.values(currentSurahData.audioFull)[0];
+      if (!url) return;
+
+      currentPlayingMode = "full";
+      currentPlayingAyah = null;
+      quranAudioPlayer.src = url;
+      quranAudioPlayer.classList.add("is-visible");
+      quranAudioPlayer.play().then(updateAudioButtonsUI).catch(() => {
+        updateAudioButtonsUI();
+      });
+    }
+
+    function playAyah(nomorAyat) {
+      if (!currentSurahData || !Array.isArray(currentSurahData.ayat)) return;
+      if (currentPlayingMode === "ayah" && currentPlayingAyah === nomorAyat && !quranAudioPlayer.paused) {
+        stopQuranAudio();
+        return;
+      }
+      const ayah = currentSurahData.ayat.find((a) => a.nomorAyat === nomorAyat);
+      if (!ayah || !ayah.audio) return;
+      const qari = quranQariSelect.value || prefs.qari || "05";
+      const url = ayah.audio[qari] || Object.values(ayah.audio)[0];
+      if (!url) return;
+
+      currentPlayingMode = "ayah";
+      currentPlayingAyah = nomorAyat;
+      quranAudioPlayer.src = url;
+      quranAudioPlayer.classList.add("is-visible");
+      quranAudioPlayer.play().then(() => {
+        updateAudioButtonsUI();
+        const card = quranAyatList.querySelector(`.ayat-card[data-ayah-no="${nomorAyat}"]`);
+        if (card) card.scrollIntoView({ behavior: "smooth", block: "center" });
+      }).catch(() => {
+        updateAudioButtonsUI();
+      });
+    }
+
+    async function bukaSurat(nomor, targetAyat) {
+      stopQuranAudio();
+      quranListView.classList.add("is-hidden");
+      quranReaderView.classList.remove("is-hidden");
+      quranBismillah.classList.add("is-hidden");
+
+      quranHeroArab.textContent = "•••";
+      quranHeroLatin.textContent = "Memuat surat...";
+      quranHeroMeta.textContent = "Mengambil ayat dari Equran.id";
+      quranAyatList.innerHTML = Array.from({ length: 4 }).map(() => `
+        <div class="ayat-card">
+          <div class="skeleton" style="width:20%;height:20px"></div>
+          <div class="skeleton" style="width:92%;height:28px;margin-left:auto"></div>
+          <div class="skeleton" style="width:76%;height:14px"></div>
+        </div>
+      `).join("");
+
+      btnQuranPrevSurah.disabled = true;
+      btnQuranNextSurah.disabled = true;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+
+      try {
+        const res = await fetch(`${API_SURAT}/${nomor}`);
+        const json = await res.json();
+        if (json.code !== 200 || !json.data) throw new Error("Data surat tidak tersedia");
+
+        const s = json.data;
+        currentSurahData = s;
+
+        quranHeroArab.textContent = s.nama || "";
+        quranHeroLatin.textContent = `${s.nomor}. ${s.namaLatin}`;
+        quranHeroMeta.textContent = `${s.arti} • ${s.tempatTurun} • ${s.jumlahAyat} Ayat`;
+        populateQariOptions(s.audioFull);
+
+        // Tampilkan Bismillah untuk semua surat kecuali Al-Fatihah (1) dan At-Taubah (9)
+        quranBismillah.classList.toggle("is-hidden", s.nomor === 1 || s.nomor === 9);
+
+        applyPrefs();
+
+        quranAyatList.innerHTML = (s.ayat || []).map((a) => `
+          <article class="ayat-card" data-ayah-no="${a.nomorAyat}">
+            <div class="ayat-head">
+              <span class="ayat-num">${s.nomor}:${a.nomorAyat}</span>
+              <div class="ayat-actions">
+                <button type="button" class="ayat-action-btn js-play-ayah" data-ayah="${a.nomorAyat}" aria-label="Putar audio ayat ${a.nomorAyat}">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                  <span>Audio</span>
+                </button>
+                <button type="button" class="ayat-action-btn js-bookmark-ayah" data-ayah="${a.nomorAyat}" aria-pressed="false" aria-label="Tandai ayat ${a.nomorAyat} sebagai terakhir dibaca">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+                  <span>Tandai</span>
+                </button>
+              </div>
+            </div>
+            <div class="quran-arabic ayat-arab">${safeEscape(a.teksArab)}</div>
+            <div class="ayat-latin">${safeEscape(a.teksLatin)}</div>
+            <div class="ayat-translation">${safeEscape(a.teksIndonesia)}</div>
+          </article>
+        `).join("");
+
+        quranAyatList.querySelectorAll(".js-play-ayah").forEach((btn) => {
+          btn.addEventListener("click", () => playAyah(Number(btn.getAttribute("data-ayah"))));
+        });
+
+        quranAyatList.querySelectorAll(".js-bookmark-ayah").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const ayatNo = Number(btn.getAttribute("data-ayah"));
+            saveBookmark({
+              nomor: s.nomor,
+              namaLatin: s.namaLatin,
+              ayat: ayatNo
+            });
+          });
+        });
+
+        syncAyatBookmarkUI();
+
+        // Tombol surat sebelumnya / berikutnya
+        if (s.suratSebelumnya && s.suratSebelumnya.nomor) {
+          btnQuranPrevSurah.disabled = false;
+          btnQuranPrevSurah.textContent = `← ${s.suratSebelumnya.namaLatin}`;
+          btnQuranPrevSurah.onclick = () => bukaSurat(s.suratSebelumnya.nomor, null);
+        } else {
+          btnQuranPrevSurah.disabled = true;
+          btnQuranPrevSurah.textContent = "← Awal Surat";
+          btnQuranPrevSurah.onclick = null;
+        }
+
+        if (s.suratSelanjutnya && s.suratSelanjutnya.nomor) {
+          btnQuranNextSurah.disabled = false;
+          btnQuranNextSurah.textContent = `${s.suratSelanjutnya.namaLatin} →`;
+          btnQuranNextSurah.onclick = () => bukaSurat(s.suratSelanjutnya.nomor, null);
+        } else {
+          btnQuranNextSurah.disabled = true;
+          btnQuranNextSurah.textContent = "Akhir Surat →";
+          btnQuranNextSurah.onclick = null;
+        }
+
+        // Jika dibuka dari bookmark, langsung gulir ke ayat terakhir dibaca
+        if (targetAyat) {
+          setTimeout(() => {
+            const card = quranAyatList.querySelector(`.ayat-card[data-ayah-no="${targetAyat}"]`);
+            if (card) {
+              card.scrollIntoView({ behavior: "smooth", block: "center" });
+              card.classList.add("is-flash");
+              setTimeout(() => card.classList.remove("is-flash"), 2200);
+            }
+          }, 120);
+        }
+      } catch (err) {
+        quranHeroLatin.textContent = "Gagal memuat surat";
+        quranHeroMeta.textContent = "Periksa koneksi internet Anda";
+        quranAyatList.innerHTML = `
+          <div class="quran-error-box">
+            <span>Ayat belum dapat dimuat saat ini.</span>
+            <button type="button" class="btn btn-soft btn-sm" id="btnQuranRetrySurah">Coba Lagi</button>
+          </div>
+        `;
+        const retry = document.getElementById("btnQuranRetrySurah");
+        if (retry) retry.addEventListener("click", () => bukaSurat(nomor, targetAyat));
+      }
+    }
+
+    // Event Listener Kontrol
+    quranSearchInput.addEventListener("input", filterSurat);
+    quranSearchClear.addEventListener("click", () => {
+      quranSearchInput.value = "";
+      filterSurat();
+      quranSearchInput.focus();
+    });
+
+    quranBookmarkCard.addEventListener("click", () => {
+      if (bookmark && bookmark.nomor) {
+        bukaSurat(bookmark.nomor, bookmark.ayat || 1);
+      }
+    });
+
+    btnQuranBack.addEventListener("click", () => {
+      stopQuranAudio();
+      quranReaderView.classList.add("is-hidden");
+      quranListView.classList.remove("is-hidden");
+      renderBookmarkCard();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    btnQuranFontMinus.addEventListener("click", () => {
+      prefs.fontSize = Math.max(20, prefs.fontSize - 2);
+      savePrefs();
+      applyPrefs();
+    });
+
+    btnQuranFontPlus.addEventListener("click", () => {
+      prefs.fontSize = Math.min(44, prefs.fontSize + 2);
+      savePrefs();
+      applyPrefs();
+    });
+
+    btnQuranToggleLatin.addEventListener("click", () => {
+      prefs.showLatin = !prefs.showLatin;
+      savePrefs();
+      applyPrefs();
+    });
+
+    btnQuranToggleId.addEventListener("click", () => {
+      prefs.showId = !prefs.showId;
+      savePrefs();
+      applyPrefs();
+    });
+
+    quranQariSelect.addEventListener("change", () => {
+      prefs.qari = quranQariSelect.value;
+      savePrefs();
+      if (currentPlayingMode === "full" && !quranAudioPlayer.paused) {
+        currentPlayingMode = null;
+        playFullSurah();
+      } else if (currentPlayingMode === "ayah" && currentPlayingAyah && !quranAudioPlayer.paused) {
+        const ayahNo = currentPlayingAyah;
+        currentPlayingMode = null;
+        playAyah(ayahNo);
+      }
+    });
+
+    btnQuranPlayFull.addEventListener("click", playFullSurah);
+
+    quranAudioPlayer.addEventListener("play", updateAudioButtonsUI);
+    quranAudioPlayer.addEventListener("pause", updateAudioButtonsUI);
+    quranAudioPlayer.addEventListener("ended", () => {
+      if (currentPlayingMode === "ayah" && currentSurahData && Array.isArray(currentSurahData.ayat)) {
+        const nextAyat = currentPlayingAyah + 1;
+        if (currentSurahData.ayat.some((a) => a.nomorAyat === nextAyat)) {
+          playAyah(nextAyat);
+          return;
+        }
+      }
+      currentPlayingMode = null;
+      currentPlayingAyah = null;
+      updateAudioButtonsUI();
+    });
+
+    // Inisialisasi saat tab Al-Qur'an dibuka pertama kali
+    renderBookmarkCard();
+    applyPrefs();
+    window.initQuranTab = () => muatDaftarSurat(false);
   })();
 </script>
 
