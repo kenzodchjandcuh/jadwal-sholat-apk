@@ -1,8 +1,8 @@
 {
-    "version":  "1.0.12",
+    "version":  "1.0.13",
     "url":  "https://github.com/kenzodchjandcuh/jadwal-sholat-apk/releases/latest/download/update.zip",
-    "checksum":  "1447578f62b3d6742a6594608adb43756eb1de69720920e3eb181af68e1ad649",
-    "note":  "Tambah fitur baca Al-Qur\u0027an 114 surat, terjemahan Indonesia, bookmark \u0026 audio murottal",
+    "checksum":  "c4750ef66cfc8b4c07e96c576490b96decd79dfa03116d3987bf63b372d7437d",
+    "note":  "Perbaikan tampilan daftar surat Al-Qur\u0027an, kolom pencarian, dan header tanggal di layar HP",
     "requireNative":  true,
     "minNativeVersion":  4,
     "apkUrl":  "https://github.com/kenzodchjandcuh/jadwal-sholat-apk/releases/latest/download/app-debug.apk",

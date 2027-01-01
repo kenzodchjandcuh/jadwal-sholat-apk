@@ -230,7 +230,18 @@
       display: flex;
       align-items: center;
       flex-wrap: wrap;
-      gap: 4px 8px;
+      gap: 2px 8px;
+    }
+
+    @media (max-width: 480px) {
+      .brand-sub {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 2px;
+      }
+      .brand-sub-sep {
+        display: none;
+      }
     }
 
     .live-clock {
@@ -1903,6 +1914,18 @@
     }
 
     /* ========== Fitur Baca Al-Qur'an ========== */
+    #quranTabView,
+    #quranTabView .section-card,
+    #quranListView,
+    #quranReaderView {
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    #quranTabView .section-card {
+      overflow: hidden;
+    }
+
     .quran-arabic {
       font-family: "Amiri", "Traditional Arabic", "Scheherazade New", "Noto Naskh Arabic", serif;
       direction: rtl;
@@ -1984,24 +2007,36 @@
       position: relative;
       display: flex;
       align-items: center;
+      min-width: 0;
+      max-width: 100%;
     }
 
     .quran-search-wrap svg {
       position: absolute;
-      left: 13px;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 17px;
+      height: 17px;
       color: var(--text-muted);
       pointer-events: none;
+      z-index: 1;
     }
 
-    .quran-search-input {
+    input[type="text"].quran-search-input {
       width: 100%;
+      min-width: 0;
       min-height: 44px;
-      padding: 10px 38px 10px 40px;
+      padding: 10px 40px 10px 42px;
       border: 1px solid var(--border-strong);
       border-radius: var(--radius-sm);
       background: var(--surface-soft);
-      font-size: 16px;
+      font-size: 15px;
       color: var(--text);
+    }
+
+    input[type="text"].quran-search-input::placeholder {
+      color: var(--text-muted);
     }
 
     .quran-search-clear {
@@ -2027,9 +2062,11 @@
 
     .quran-surah-grid {
       display: grid;
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
       gap: 10px;
       margin-top: 14px;
+      width: 100%;
+      min-width: 0;
     }
 
     @media (min-width: 640px) {
@@ -2046,6 +2083,9 @@
 
     .surah-card {
       width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      overflow: hidden;
       text-align: left;
       background: var(--surface-soft);
       border: 1px solid var(--border);
@@ -2084,8 +2124,9 @@
     }
 
     .surah-info {
-      flex: 1;
+      flex: 1 1 0%;
       min-width: 0;
+      overflow: hidden;
     }
 
     .surah-latin {
@@ -2109,11 +2150,13 @@
     .surah-arab {
       flex-shrink: 0;
       font-family: "Amiri", "Traditional Arabic", "Noto Naskh Arabic", serif;
-      font-size: 1.32rem;
+      font-size: 1.28rem;
       font-weight: 700;
       color: var(--primary);
       direction: rtl;
       line-height: 1.4;
+      white-space: nowrap;
+      padding-left: 4px;
     }
 
     /* Reader View */
@@ -2290,6 +2333,7 @@
       display: flex;
       flex-direction: column;
       gap: 12px;
+      min-width: 0;
     }
 
     .ayat-card {
@@ -2300,6 +2344,7 @@
       display: flex;
       flex-direction: column;
       gap: 10px;
+      min-width: 0;
       scroll-margin-top: 20px;
       transition: border-color 0.25s, background-color 0.25s, box-shadow 0.25s;
     }
@@ -2416,16 +2461,20 @@
 
     .quran-nav-footer {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
       gap: 10px;
       margin-top: 16px;
     }
 
     .quran-nav-footer .btn {
       width: 100%;
+      min-width: 0;
       font-size: 0.84rem;
       padding: 0 12px;
       min-height: 44px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .quran-error-box {
@@ -2465,7 +2514,7 @@
         <h1>Jadwal Sholat &amp; Imsakiyah</h1>
         <p class="brand-sub">
           <span id="liveDate">Memuat tanggal...</span>
-          <span aria-hidden="true">&bull;</span>
+          <span class="brand-sub-sep" aria-hidden="true">&bull;</span>
           <span class="live-clock">
             <span class="live-dot" aria-hidden="true"></span>
             <span id="liveClock">--:--:--</span>
@@ -4271,7 +4320,7 @@
 
 <!-- Cek Update Aplikasi (Capgo Capacitor Updater) -->
 <script>
-  const APP_VERSION = "1.0.12"; // Naikkan angka ini setiap kali Anda mau rilis update
+  const APP_VERSION = "1.0.13"; // Naikkan angka ini setiap kali Anda mau rilis update
   const UPDATE_JSON_URL = "https://raw.githubusercontent.com/kenzodchjandcuh/jadwal-sholat-apk/main/version.json";
 
   function tampilkanPopupUpdate(opts = {}) {
