@@ -24,7 +24,8 @@ public class PrayerNativePlugin extends Plugin {
     // v1 = APK rilis awal PrayerNative (tanpa getAppInfo)
     // v2 = Foreground Service azan otomatis + widget overlay Bismillah + fix nama kota terpotong + keystore tetap
     // v3 = File azan Subuh & Maghrib MP3 asli (ID3) + fallback nada alarm & cegah notifikasi hilang saat error audio
-    public static final int NATIVE_VERSION = 3;
+    // v4 = Ikon aplikasi baru & perbaikan framing adaptive icon
+    public static final int NATIVE_VERSION = 4;
 
     @PluginMethod
     public void getAppInfo(PluginCall call) {

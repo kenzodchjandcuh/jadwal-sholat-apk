@@ -1,10 +1,10 @@
 {
-    "version":  "1.0.10",
+    "version":  "1.0.11",
     "url":  "https://github.com/kenzodchjandcuh/jadwal-sholat-apk/releases/latest/download/update.zip",
-    "checksum":  "58ba2f88ffbeeffdd69a6a57ca042b1ec3740b906b44ecf3a8ac9dec62e41489",
-    "note":  "Perbaikan azan Subuh \u0026 Maghrib (MP3 asli) dan fallback notifikasi otomatis",
+    "checksum":  "c69cc4185e347eed2808b4c96fafd782ee7d155f9c23ee02af0d8ed324f04e01",
+    "note":  "Update ikon aplikasi baru dan optimasi ukuran aset",
     "requireNative":  true,
-    "minNativeVersion":  3,
+    "minNativeVersion":  4,
     "apkUrl":  "https://github.com/kenzodchjandcuh/jadwal-sholat-apk/releases/latest/download/app-debug.apk",
-    "apkNote":  "Pembaruan APK tersedia: perbaikan notifikasi \u0026 audio azan Subuh/Maghrib (MP3 asli) agar selalu berbunyi dan tidak hilang di semua HP."
+    "apkNote":  "Pembaruan APK tersedia: tampilan ikon aplikasi baru yang lebih tajam dan rapi di layar utama."
 }
